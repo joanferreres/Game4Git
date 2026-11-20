@@ -1,5 +1,5 @@
 import { Download, ExternalLink } from "lucide-react";
-import { useTranslation } from "react-i18next";
+import { Trans, useTranslation } from "react-i18next";
 import { GitoryxCopyButton } from "@/components/GitoryxCopyButton";
 import { Button } from "@/components/ui/button";
 import guide from "@/lib/gitoryxGuide.json";
@@ -32,7 +32,10 @@ export function GitoryxQuickStart() {
               <div className="min-w-0">
                 <h3 className="text-base font-semibold">{t(`gitoryx.start.steps.${step}.title`)}</h3>
                 <p className="mt-1 max-w-prose text-sm leading-relaxed text-muted-foreground">
-                  {t(`gitoryx.start.steps.${step}.body`)}
+                  <Trans
+                    i18nKey={`gitoryx.start.steps.${step}.body`}
+                    components={{ strong: <strong className="font-semibold text-foreground" lang="en" /> }}
+                  />
                 </p>
                 {step === "clone" && (
                   <>

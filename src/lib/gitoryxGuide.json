@@ -3,6 +3,7 @@
   "proUrl": "https://www.gitoryx.com/pricing?promo=GAME4GIT",
   "promoCode": "GAME4GIT",
   "practiceRepo": "https://github.com/octocat/Hello-World.git",
+  "terminalCommand": "gitoryx .",
   "steps": ["install", "clone", "inspect", "branch", "commit"],
   "commands": [
     { "cli": "git commit", "key": "commit" },

@@ -131,6 +131,11 @@ export default function GitoryxLearning() {
                 <p className="max-w-prose pb-4 text-sm leading-relaxed text-muted-foreground">
                   {t(`gitoryx.faq.a${index}`)}
                 </p>
+                {index === 3 && (
+                  <pre className="mb-4 overflow-x-auto rounded-md bg-muted px-3 py-2.5 text-sm text-foreground">
+                    <code>{guide.terminalCommand}</code>
+                  </pre>
+                )}
               </details>
             ))}
           </div>

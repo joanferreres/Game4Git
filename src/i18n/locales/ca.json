@@ -1638,9 +1638,9 @@
       "q2": "Gitoryx substitueix aprendre la CLI de Git?",
       "a2": "A Game4Git practiques ordres de Git al navegador. A Gitoryx pots veure com aquestes operacions canvien un repositori del teu ordinador.",
       "q3": "Com obro un repo a Gitoryx des del terminal?",
-      "a3": "A macOS, instal·la l’ordre opcional des de Settings → About i executa gitoryx . a la carpeta del repositori.",
-      "q4": "Puc provar Gitoryx gratis amb Game4Git?",
-      "a4": "Pots baixar Gitoryx i treballar de franc amb repositoris públics. GAME4GIT ofereix als lectors de Game4Git un 20 % de descompte en Pro durant 12 mesos."
+      "a3": "A macOS, obre Settings → About i selecciona Install Command. Després, des de la carpeta del repositori, executa aquesta ordre al terminal.",
+      "q4": "Quina diferència hi ha entre el pla gratuït i Pro?",
+      "a4": "El pla gratuït mostra tot l’historial dels repositoris públics i els darrers 30 commits dels privats. Pro elimina aquest límit als repositoris privats. Amb GAME4GIT tens un 20 % de descompte en Pro durant 12 mesos."
     },
     "tabs": {
       "cliVisual": "CLI ↔ Visual"
@@ -1726,7 +1726,7 @@
         "steps": {
           "0": "Obre la carpeta del repositori a Gitoryx. El graf mostra els commits que ja tens a l’ordinador.",
           "1": "Fes stage (fitxer, hunk o línia), escriu el missatge i commit. Apareix un node nou al carril actiu.",
-          "2": "Canvia a feature i crea un commit. La branca apareix com una línia pròpia al graf.",
+          "2": "Crea feature amb Branch. Gitoryx hi canvia automàticament. Fes un commit per veure la branca en una línia pròpia.",
           "3": "Integra feature a main. Aquest exemple fa servir un commit de merge amb dos pares. Un fast-forward només mou el punter de la branca."
         }
       }
@@ -1754,7 +1754,7 @@
         },
         "clone": {
           "title": "Clona el repositori de pràctica",
-          "body": "A Gitoryx, tria Clone, enganxa aquest URL i selecciona una carpeta nova a l’ordinador. Per inspeccionar un projecte que ja tens, fes servir Open i selecciona la carpeta del repositori."
+          "body": "A Gitoryx, tria <strong>Clone</strong>, enganxa aquest URL i selecciona una carpeta nova. Per fer servir un projecte existent, tria <strong>Open</strong> i selecciona la carpeta del repositori."
         },
         "inspect": {
           "title": "Llegeix un commit i el seu diff",
@@ -1762,18 +1762,18 @@
         },
         "branch": {
           "title": "Crea una branca per al canvi",
-          "body": "Fes servir Branch per crear practice/readme des del commit actual. Canvia a la branca nova si Gitoryx et deixa a l’original. Comprova quina branca és activa abans d’editar."
+          "body": "Fes servir <strong>Branch</strong> per crear practice/readme des del commit actual. Gitoryx canvia automàticament a la branca nova."
         },
         "commit": {
           "title": "Prepara i desa un canvi",
-          "body": "Edita el README a l’editor i desa’l. A Gitoryx, obre Working changes, revisa el diff, afegeix el README a l’àrea de preparació i crea un commit amb el missatge Update README. Si Git et demana la identitat, configura el nom i el correu. Selecciona el commit nou per comprovar que és a practice/readme. L’exercici acaba amb un commit local."
+          "body": "Edita el README a l’editor i desa’l. A Gitoryx, obre <strong>Working changes</strong>, revisa el diff, afegeix el README a l’àrea de preparació i prem <strong>Commit</strong> amb el missatge Update README. Si Git et demana la identitat, configura el nom i el correu. Selecciona el commit nou per comprovar que és a practice/readme."
         }
       },
       "copyError": "No s’ha pogut copiar. Selecciona i copia el text manualment."
     },
     "offer": {
       "title": "Gitoryx Pro per a projectes privats",
-      "benefit": "Pro permet veure tot l’historial dels repositoris privats i accedir a la vista avançada del graf.",
+      "benefit": "Pro elimina el límit de 30 commits a l’historial dels repositoris privats. Els repositoris públics són gratuïts i tenen un historial il·limitat.",
       "terms": "20 % de descompte durant 12 mesos",
       "copyCode": "Copia el codi",
       "disclosure": "Game4Git pot rebre una comissió si et subscrius amb aquest codi.",

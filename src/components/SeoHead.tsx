@@ -1,3 +1,4 @@
+import gitoryxGuide from "@/lib/gitoryxGuide.json";
 import { Helmet } from "react-helmet-async";
 import { useTranslation } from "react-i18next";
 import { useLocation } from "react-router-dom";
@@ -156,7 +157,10 @@ export const SeoHead = ({
       ? ([1, 2, 3, 4] as const)
           .map((index) => ({
             q: t(`gitoryx.faq.q${index}`, ""),
-            a: t(`gitoryx.faq.a${index}`, ""),
+            a: [
+              t(`gitoryx.faq.a${index}`, ""),
+              index === 3 ? gitoryxGuide.terminalCommand : "",
+            ].filter(Boolean).join(" "),
           }))
           .filter((item) => item.q && item.a)
       : [];

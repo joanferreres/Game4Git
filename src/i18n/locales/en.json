@@ -1750,9 +1750,9 @@
       "q2": "Does Gitoryx replace learning the Git CLI?",
       "a2": "Game4Git gives you a browser playground for Git commands. In Gitoryx, you can see the same operations update a real repository on your computer.",
       "q3": "How do I open a repo in Gitoryx from the terminal?",
-      "a3": "On macOS, install the optional command from Settings → About, then run gitoryx . in the repository folder.",
-      "q4": "Is Gitoryx free to try with Game4Git?",
-      "a4": "You can download Gitoryx and work on public repositories for free. GAME4GIT gives Game4Git readers 20% off Pro for 12 months."
+      "a3": "On macOS, open Settings → About and select Install Command. Then run this command from the repository folder in your terminal.",
+      "q4": "What is the difference between Free and Pro?",
+      "a4": "On the Free plan, public repositories have unlimited commit history, while private repositories show the latest 30 commits. Pro removes the limit for private repositories. With GAME4GIT, you get 20% off Pro for 12 months."
     },
     "tabs": {
       "cliVisual": "CLI ↔ Visual"
@@ -1838,7 +1838,7 @@
         "steps": {
           "0": "Open the repository folder in Gitoryx. The graph reads the commits already saved on your computer.",
           "1": "Stage changes (file, hunk or line), write a message, commit. A new node appears on the active branch lane.",
-          "2": "Switch to feature and make a commit. The branch becomes visible as its own line in the graph.",
+          "2": "Create feature with Branch. Gitoryx switches to it automatically. Make a commit to see the branch as its own line.",
           "3": "Merge feature into main. This example uses a merge commit with two parents. A fast-forward only moves the branch pointer."
         }
       }
@@ -1866,7 +1866,7 @@
         },
         "clone": {
           "title": "Clone the practice repository",
-          "body": "In Gitoryx, choose Clone, paste this URL and pick a new folder on your computer. To inspect a project you already have, use Open and select its repository folder."
+          "body": "In Gitoryx, choose <strong>Clone</strong>, paste this URL and pick a new folder. To use an existing project, choose <strong>Open</strong> and select the repository folder."
         },
         "inspect": {
           "title": "Read a commit and its diff",
@@ -1874,18 +1874,18 @@
         },
         "branch": {
           "title": "Create a branch for your change",
-          "body": "Use Branch to create practice/readme from the current commit. Switch to it if Gitoryx leaves you on the original branch. Check the active branch before editing."
+          "body": "Use <strong>Branch</strong> to create practice/readme from the current commit. Gitoryx automatically switches to the new branch."
         },
         "commit": {
           "title": "Stage and commit one change",
-          "body": "Edit the README in your editor and save it. In Gitoryx, open Working changes, review the diff, stage the README and commit with the message Update README. If Git asks for your identity, set your name and email. Select the new commit to verify it is on practice/readme. The exercise ends with a local commit."
+          "body": "Edit the README in your editor and save it. In Gitoryx, open <strong>Working changes</strong>, review the diff, stage the README and select <strong>Commit</strong> with the message Update README. If Git asks for your identity, set your name and email. Select the new commit to verify it is on practice/readme."
         }
       },
       "copyError": "Could not copy. Select and copy the text manually."
     },
     "offer": {
       "title": "Gitoryx Pro for private projects",
-      "benefit": "Pro unlocks the full history of private repositories and the advanced graph view.",
+      "benefit": "Pro removes the 30-commit history limit on private repositories. Public repositories are free with unlimited history.",
       "terms": "20% off for 12 months",
       "copyCode": "Copy code",
       "disclosure": "Game4Git may earn a commission if you subscribe with this code.",

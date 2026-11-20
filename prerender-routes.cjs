@@ -394,7 +394,10 @@ const buildStructuredData = (route, locale) => {
       ? [1, 2, 3, 4]
           .map((index) => ({
             q: t(locale, `${route.key}.faq.q${index}`),
-            a: t(locale, `${route.key}.faq.a${index}`),
+            a: [
+              t(locale, `${route.key}.faq.a${index}`),
+              route.key === 'gitoryx' && index === 3 ? gitoryxGuide.terminalCommand : '',
+            ].filter(Boolean).join(' '),
           }))
           .filter((entry) => entry.q && entry.a)
       : [];
@@ -843,7 +846,9 @@ const buildGitoryxMarkup = (locale) => {
   const pathSteps = gitoryxGuide.steps
     .map((step) => `<li>
       <h3 class="font-semibold">${escapeHtml(t(locale, `gitoryx.start.steps.${step}.title`))}</h3>
-      <p>${escapeHtml(t(locale, `gitoryx.start.steps.${step}.body`))}</p>
+      <p>${escapeHtml(t(locale, `gitoryx.start.steps.${step}.body`))
+        .replaceAll('&lt;strong&gt;', '<strong class="font-semibold text-foreground" lang="en">')
+        .replaceAll('&lt;/strong&gt;', '</strong>')}</p>
       ${step === 'clone' ? `<code class="break-all">${escapeHtml(gitoryxGuide.practiceRepo)}</code>` : ''}
     </li>`)
     .join('');
@@ -852,7 +857,10 @@ const buildGitoryxMarkup = (locale) => {
       (n) => `
             <div>
               <dt class="font-medium">${escapeHtml(t(locale, `gitoryx.faq.q${n}`))}</dt>
-              <dd class="mt-2 text-sm text-muted-foreground">${escapeHtml(t(locale, `gitoryx.faq.a${n}`))}</dd>
+              <dd class="mt-2 text-sm text-muted-foreground">
+                <p>${escapeHtml(t(locale, `gitoryx.faq.a${n}`))}</p>
+                ${n === 3 ? `<pre class="mt-2 overflow-x-auto rounded-md bg-muted px-3 py-2.5 text-sm text-foreground"><code>${escapeHtml(gitoryxGuide.terminalCommand)}</code></pre>` : ''}
+              </dd>
             </div>`
     )
     .join('');

@@ -1530,9 +1530,9 @@
       "q2": "Gitoryx remplace-t-il l’apprentissage de la CLI Git ?",
       "a2": "Dans Game4Git, vous pratiquez les commandes Git dans le navigateur. Dans Gitoryx, vous voyez les mêmes opérations modifier un dépôt sur votre ordinateur.",
       "q3": "Comment ouvrir un dépôt dans Gitoryx depuis le terminal ?",
-      "a3": "Sous macOS, installez la commande facultative dans Settings → About puis lancez gitoryx . dans le dossier du dépôt.",
-      "q4": "Puis-je essayer Gitoryx gratuitement avec Game4Git ?",
-      "a4": "Vous pouvez télécharger Gitoryx et travailler gratuitement sur des dépôts publics. GAME4GIT offre aux lecteurs de Game4Git 20 % de remise sur Pro pendant 12 mois."
+      "a3": "Sous macOS, ouvrez Settings → About et sélectionnez Install Command. Puis lancez cette commande dans un terminal ouvert dans le dossier du dépôt.",
+      "q4": "Quelle est la différence entre la version gratuite et Pro ?",
+      "a4": "La version gratuite affiche tout l’historique des dépôts publics et les 30 derniers commits des dépôts privés. Pro supprime cette limite pour les dépôts privés. Avec GAME4GIT, vous bénéficiez de 20 % de remise sur Pro pendant 12 mois."
     },
     "tabs": {
       "cliVisual": "CLI ↔ Visuel"
@@ -1618,7 +1618,7 @@
         "steps": {
           "0": "Ouvrez le dossier du dépôt dans Gitoryx. Le graphe affiche les commits déjà enregistrés sur votre ordinateur.",
           "1": "Stagez (fichier, hunk ou ligne), écrivez le message, commit. Un nouveau nœud apparaît sur la voie active.",
-          "2": "Basculez sur feature et créez un commit. La branche apparaît sur sa propre ligne dans le graphe.",
+          "2": "Créez feature avec Branch. Gitoryx bascule automatiquement sur cette branche. Créez un commit pour voir la branche sur sa propre ligne.",
           "3": "Fusionnez feature dans main. Cet exemple utilise un commit de fusion à deux parents. Un fast-forward déplace uniquement le pointeur de branche."
         }
       }
@@ -1646,7 +1646,7 @@
         },
         "clone": {
           "title": "Clonez le dépôt d’exercice",
-          "body": "Dans Gitoryx, choisissez Clone, collez cette URL et choisissez un nouveau dossier sur votre ordinateur. Pour examiner un projet existant, utilisez Open et sélectionnez le dossier du dépôt."
+          "body": "Dans Gitoryx, choisissez <strong>Clone</strong>, collez cette URL et choisissez un nouveau dossier. Pour utiliser un projet existant, choisissez <strong>Open</strong> et sélectionnez le dossier du dépôt."
         },
         "inspect": {
           "title": "Lisez un commit et son diff",
@@ -1654,18 +1654,18 @@
         },
         "branch": {
           "title": "Créez une branche pour votre modification",
-          "body": "Utilisez Branch pour créer practice/readme depuis le commit actuel. Basculez sur la nouvelle branche si Gitoryx vous laisse sur la branche d’origine. Vérifiez la branche active avant toute modification."
+          "body": "Utilisez <strong>Branch</strong> pour créer practice/readme depuis le commit actuel. Gitoryx bascule automatiquement sur la nouvelle branche."
         },
         "commit": {
           "title": "Préparez et validez une modification",
-          "body": "Modifiez le README dans votre éditeur et enregistrez-le. Dans Gitoryx, ouvrez Working changes, relisez le diff, ajoutez le README à l’index et créez un commit avec le message Update README. Si Git demande votre identité, renseignez votre nom et votre adresse e-mail. Sélectionnez le nouveau commit pour vérifier qu’il figure sur practice/readme. L’exercice se termine par un commit local."
+          "body": "Modifiez le README dans votre éditeur et enregistrez-le. Dans Gitoryx, ouvrez <strong>Working changes</strong>, relisez le diff, ajoutez le README à l’index et cliquez sur <strong>Commit</strong> avec le message Update README. Si Git demande votre identité, renseignez votre nom et votre adresse e-mail. Sélectionnez le nouveau commit pour vérifier qu’il figure sur practice/readme."
         }
       },
       "copyError": "Impossible de copier. Sélectionnez et copiez le texte manuellement."
     },
     "offer": {
       "title": "Gitoryx Pro pour les projets privés",
-      "benefit": "Pro donne accès à l’historique complet des dépôts privés et à la vue avancée du graphe.",
+      "benefit": "Pro supprime la limite de 30 commits dans l’historique des dépôts privés. Les dépôts publics sont gratuits et leur historique est illimité.",
       "terms": "20 % de remise pendant 12 mois",
       "copyCode": "Copier le code",
       "disclosure": "Game4Git peut toucher une commission si vous vous abonnez avec ce code.",

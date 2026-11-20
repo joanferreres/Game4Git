@@ -1791,9 +1791,9 @@
       "q2": "¿Gitoryx sustituye aprender la CLI de Git?",
       "a2": "En Game4Git practicas comandos de Git en el navegador. En Gitoryx puedes ver cómo esas mismas operaciones cambian un repositorio de tu ordenador.",
       "q3": "¿Cómo abro un repo en Gitoryx desde la terminal?",
-      "a3": "En macOS, instala el comando opcional desde Settings → About y ejecuta gitoryx . en la carpeta del repositorio.",
-      "q4": "¿Puedo probar Gitoryx gratis con Game4Git?",
-      "a4": "Puedes descargar Gitoryx y trabajar gratis con repositorios públicos. GAME4GIT da a los lectores de Game4Git un 20 % de descuento en Pro durante 12 meses."
+      "a3": "En macOS, abre Settings → About y selecciona Install Command. Después, desde el directorio del repositorio, ejecuta este comando en la terminal.",
+      "q4": "¿Qué diferencia hay entre el plan gratuito y Pro?",
+      "a4": "El plan gratuito muestra todo el historial de los repositorios públicos y los últimos 30 commits de los privados. Pro elimina ese límite en los repositorios privados. Con GAME4GIT tienes un 20 % de descuento en Pro durante 12 meses."
     },
     "tabs": {
       "cliVisual": "CLI ↔ Visual"
@@ -1879,7 +1879,7 @@
         "steps": {
           "0": "Abre la carpeta del repositorio en Gitoryx. El grafo muestra los commits que ya tienes en el ordenador.",
           "1": "Haz stage (archivo, hunk o línea), escribe el mensaje y commit. Aparece un nodo nuevo en el carril activo.",
-          "2": "Cambia a feature y crea un commit. La rama aparece como una línea propia en el grafo.",
+          "2": "Crea feature con Branch. Gitoryx cambia a ella automáticamente. Haz un commit para ver la rama en su propia línea.",
           "3": "Integra feature en main. Este ejemplo usa un commit de merge con dos padres. Un fast-forward solo mueve el puntero de la rama."
         }
       }
@@ -1907,7 +1907,7 @@
         },
         "clone": {
           "title": "Clona el repositorio de práctica",
-          "body": "En Gitoryx, elige Clone, pega esta URL y selecciona una carpeta nueva en tu ordenador. Para inspeccionar un proyecto que ya tienes, usa Open y selecciona la carpeta de su repositorio."
+          "body": "En Gitoryx, elige <strong>Clone</strong>, pega esta URL y selecciona una carpeta nueva. Para usar un proyecto que ya tienes, elige <strong>Open</strong> y selecciona la carpeta del repositorio."
         },
         "inspect": {
           "title": "Lee un commit y su diff",
@@ -1915,18 +1915,18 @@
         },
         "branch": {
           "title": "Crea una rama para tu cambio",
-          "body": "Usa Branch para crear practice/readme desde el commit actual. Cambia a la nueva rama si Gitoryx te deja en la original. Comprueba la rama activa antes de editar."
+          "body": "Usa <strong>Branch</strong> para crear practice/readme desde el commit actual. Gitoryx cambia automáticamente a la nueva rama."
         },
         "commit": {
           "title": "Prepara y guarda un cambio",
-          "body": "Edita el README en tu editor y guárdalo. En Gitoryx, abre Working changes, revisa el diff, añade el README al staging y crea un commit con el mensaje Update README. Si Git te pide tu identidad, configura tu nombre y correo. Selecciona el commit nuevo para comprobar que está en practice/readme. El ejercicio termina con un commit local."
+          "body": "Edita el README en tu editor y guárdalo. En Gitoryx, abre <strong>Working changes</strong>, revisa el diff, añade el README al staging y pulsa <strong>Commit</strong> con el mensaje Update README. Si Git te pide tu identidad, configura tu nombre y correo. Selecciona el nuevo commit para comprobar que está en practice/readme."
         }
       },
       "copyError": "No se pudo copiar. Selecciona y copia el texto manualmente."
     },
     "offer": {
       "title": "Gitoryx Pro para proyectos privados",
-      "benefit": "Pro permite ver todo el historial de los repositorios privados y acceder a la vista avanzada del grafo.",
+      "benefit": "Pro elimina el límite de 30 commits en el historial de los repositorios privados. Los repositorios públicos son gratis y tienen historial ilimitado.",
       "terms": "20 % de descuento durante 12 meses",
       "copyCode": "Copiar código",
       "disclosure": "Game4Git puede recibir una comisión si te suscribes con este código.",
