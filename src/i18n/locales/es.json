@@ -45,6 +45,9 @@
     "title": "Juego para Aprender Git — Gratis Online",
     "subtitle": "Juego interactivo de Git en el navegador: visualiza ramas, resuelve retos y practica comandos reales. Sin instalación."
   },
+  "errors": {
+    "notFound": "Página no encontrada"
+  },
   "seo": {
     "home": {
       "title": "Juego para Aprender Git Gratis — Online | Game4Git",

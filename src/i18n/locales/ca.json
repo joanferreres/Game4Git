@@ -45,6 +45,9 @@
     "title": "Joc per Aprendre Git — Gratuït Online",
     "subtitle": "Joc interactiu de Git al navegador: visualitza branques, resol reptes i practica comandes reals. Sense instal·lació."
   },
+  "errors": {
+    "notFound": "Pàgina no trobada"
+  },
   "seo": {
     "home": {
       "title": "Joc per Aprendre Git Gratuït — Online | Game4Git",

@@ -23,6 +23,15 @@ const GitBranchScrollAnimation = lazy(
   () => import("@/components/GitBranchScrollAnimation")
 );
 
+const GraphPlaceholder = () => (
+  <div className="rounded-xl border border-[#1e293b] bg-sheet-dark p-4">
+    <div className="mb-3 h-[15px]" />
+    <div className="rounded-lg border border-[#1e293b]">
+      <div className="aspect-[900/630]" />
+    </div>
+  </div>
+);
+
 const GUIDE_BADGE =
   "font-mono text-[10px] text-muted-foreground bg-muted border border-border px-1.5 py-0.5 rounded";
 
@@ -316,15 +325,9 @@ const Landing: React.FC = () => {
             </div>
             {/* Right: reserve aspect ratio on md+ so lazy GSAP never shifts layout */}
             <div className="hidden md:block" aria-hidden>
-              <div className="aspect-[900/630] w-full">
-                <Suspense
-                  fallback={
-                    <div className="h-full w-full rounded-xl border border-[#1e293b] bg-sheet-dark animate-pulse" />
-                  }
-                >
-                  {isDesktop ? <GitBranchScrollAnimation /> : null}
-                </Suspense>
-              </div>
+              <Suspense fallback={<GraphPlaceholder />}>
+                {isDesktop ? <GitBranchScrollAnimation /> : <GraphPlaceholder />}
+              </Suspense>
             </div>
           </div>
         </div>

@@ -45,6 +45,9 @@
     "title": "Jeu pour Apprendre Git — Gratuit en Ligne",
     "subtitle": "Jeu Git interactif dans le navigateur : visualisez les branches, relevez des défis et pratiquez de vraies commandes. Sans installation."
   },
+  "errors": {
+    "notFound": "Page introuvable"
+  },
   "seo": {
     "home": {
       "title": "Apprendre Git en Jouant — Jeu Gratuit | Game4Git",

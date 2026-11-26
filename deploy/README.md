@@ -22,7 +22,7 @@ npm run deploy
 ```
 
 La aplicación utiliza los siguientes archivos de configuración para el despliegue:
-- `wrangler.jsonc`: Worker, assets SPA y observabilidad
+- `wrangler.jsonc`: Worker, assets estáticos y observabilidad
 - `public/_headers`: Cabeceras de seguridad y caché
 - `deploy.sh`: Script que automatiza el proceso de despliegue
 
@@ -36,7 +36,7 @@ Si el DNS de `game4git.com` ya está en Cloudflare, el registro CNAME se crea au
 
 ### Notas importantes
 - La aplicación requiere Node.js 18.x o superior
-- El fallback SPA (`not_found_handling: single-page-application`) cubre las rutas de React Router
+- El build genera HTML para las rutas públicas y de administración. Cloudflare devuelve las páginas de error con estado HTTP 404.
 - Variables de build como `VITE_ADMIN_PASSWORD_HASH` se definen en el entorno de build / Workers Builds
 
 ### Turnstile (analytics verificadas)

@@ -45,10 +45,13 @@
     "title": "Git Game — Learn by Playing Free",
     "subtitle": "Free interactive git game in your browser: visualize branches, solve challenges, and practice real commands — no install."
   },
+  "errors": {
+    "notFound": "Page not found"
+  },
   "seo": {
     "home": {
-      "title": "Git Game — Learn Git by Playing Free | Game4Git",
-      "description": "Free interactive git game in your browser. Practice commits, branches and merges with guided challenges — no install required."
+      "title": "Free Git Game: Practice Real Git Commands | Game4Git",
+      "description": "Play a free Git game in your browser. Run real Git commands, see branches and commits update live, and solve guided merge challenges."
     },
     "gdb": {
       "title": "How to Use GDB | Interactive Debugger Tutorial | Game4Git",

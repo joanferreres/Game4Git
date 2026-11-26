@@ -2,9 +2,7 @@ import { lazy, Suspense, useEffect, type ComponentType, type ReactNode } from "r
 import { ThemeProvider } from "./components/theme-provider";
 import { Toaster as SonnerToaster } from "sonner";
 import { 
-  createBrowserRouter,
   Navigate,
-  RouterProvider,
   useLocation,
   useNavigate,
   useNavigationType,
@@ -12,6 +10,7 @@ import {
 import { useTranslation } from "react-i18next";
 import { AnalyticsTracker } from "@/components/AnalyticsTracker";
 import {
+  ensureTrailingSlash,
   getLocaleFromPathname,
   getLocalizedPath,
   isSupportedLocale,
@@ -23,7 +22,7 @@ const Index = lazy(() => import("./pages/Index"));
 const NotFound = lazy(() => import("./pages/NotFound"));
 const GdbLearning = lazy(() => import("./pages/GdbLearning"));
 const ValgrindLearning = lazy(() => import("./pages/ValgrindLearning"));
-const GitoryxLearning = lazy(() => import("./pages/GitoryxLearning"));
+const GitoryxLearning = lazy(loadGitoryx);
 const GitPracticeGame = lazy(() => import("./pages/GitPracticeGame"));
 const GitBranchPractice = lazy(() => import("./pages/GitBranchPractice"));
 const GitMergeConflicts = lazy(() => import("./pages/GitMergeConflicts"));
@@ -31,7 +30,7 @@ const GitRemoteWorkflow = lazy(() => import("./pages/GitRemoteWorkflow"));
 const GitResetGuide = lazy(() => import("./pages/GitResetGuide"));
 const ValgrindMemoryLeaks = lazy(() => import("./pages/ValgrindMemoryLeaks"));
 const AdminStats = lazy(() => import("./pages/AdminStats"));
-const Landing = lazy(() => import("./pages/Landing"));
+const Landing = lazy(loadHome);
 
 // Loading fallback component
 const PageLoader = () => (
@@ -40,16 +39,36 @@ const PageLoader = () => (
   </div>
 );
 
-const isHomePath = (pathname: string) => {
-  const normalized = pathname.replace(/\/$/, "") || "/";
-  return normalized === "/" || /^\/(es|ca|fr)$/.test(normalized);
-};
+function loadHome() {
+  return import("./pages/Landing");
+}
+
+function loadGitoryx() {
+  return import("./pages/GitoryxLearning");
+}
+
+type PrerenderedPath = "/" | "/gitoryx";
+
+export function getPrerenderedPath(pathname: string): PrerenderedPath | undefined {
+  const locale = getLocaleFromPathname(pathname);
+  const withSlash = ensureTrailingSlash(pathname);
+  if (withSlash === getLocalizedPath("/", locale)) return "/";
+  if (withSlash === getLocalizedPath("/gitoryx", locale)) return "/gitoryx";
+  return undefined;
+}
+
+export async function loadPrerenderedPage(pathname: string) {
+  const path = getPrerenderedPath(pathname);
+  if (!path) return;
+  const { default: component } = await (path === "/" ? loadHome() : loadGitoryx());
+  return { path, component };
+}
 
 const RouteAwarePageLoader = () => {
   const location = useLocation();
   const { t } = useTranslation();
 
-  if (isHomePath(location.pathname)) {
+  if (getPrerenderedPath(location.pathname) === "/") {
     return (
       <div className="min-h-screen bg-background">
         <div className="bg-[#faf9f7] dark:bg-muted/20 border-b border-border/60">
@@ -138,11 +157,11 @@ const localizedPageDefinitions = [
   { path: "/valgrind-memory-leaks", component: ValgrindMemoryLeaks },
 ];
 
-const publicRoutes = [
+export const createRoutes = (initialPage?: { path: PrerenderedPath; component: ComponentType }) => [
   ...localizedPageDefinitions.flatMap(({ path, component }) =>
     SUPPORTED_LOCALES.map((locale) => ({
       path: getLocalizedPath(path, locale),
-      element: renderPage(component),
+      element: renderPage(initialPage?.path === path ? initialPage.component : component),
       errorElement: renderPage(NotFound),
     }))
   ),
@@ -167,9 +186,7 @@ const publicRoutes = [
   },
 ];
 
-const router = createBrowserRouter(publicRoutes);
-
-const App = () => {
+const App = ({ children }: { children: ReactNode }) => {
   const { t } = useTranslation();
 
   return (
@@ -180,7 +197,7 @@ const App = () => {
     >
       {t("common.skipToMain", "Skip to main content")}
     </a>
-    <RouterProvider router={router} />
+    {children}
     <SonnerToaster position="bottom-right" />
   </ThemeProvider>
   );

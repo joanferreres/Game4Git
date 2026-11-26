@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { ThemeProviderContext, initialState, type Theme } from "@/contexts/theme-context";
+import { ThemeProviderContext, type Theme } from "@/contexts/theme-context";
 
 type ThemeProviderProps = {
   children: React.ReactNode;
@@ -14,7 +14,7 @@ export function ThemeProvider({
   ...props
 }: ThemeProviderProps) {
   const [theme, setTheme] = useState<Theme>(
-    () => (localStorage.getItem(storageKey) as Theme) || defaultTheme
+    () => (typeof window !== "undefined" && localStorage.getItem(storageKey) as Theme) || defaultTheme
   );
 
   useEffect(() => {

@@ -68,7 +68,7 @@ const i18nConfig = {
 };
 
 // Inicializar i18n
-i18n
+export const i18nReady = i18n
   .use(LanguageDetector)
   .use(initReactI18next)
   .init(i18nConfig)

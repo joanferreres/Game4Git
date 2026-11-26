@@ -1,4 +1,4 @@
-import { useEffect } from "react";
+import { useEffect, useSyncExternalStore } from "react";
 import { Link, useLocation } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import { Button } from "@/components/ui/button";
@@ -13,10 +13,16 @@ import { useLocalizedPath } from "@/lib/localizedRoutes";
 import guide from "@/lib/gitoryxGuide.json";
 import { isGitoryxOperation } from "@/lib/gitoryxOperations";
 
+const subscribeToLocation = () => () => {};
+
 export default function GitoryxLearning() {
   const { t } = useTranslation();
   const localizePath = useLocalizedPath();
-  const { hash, search, key } = useLocation();
+  const location = useLocation();
+  const { hash, key } = location;
+  // The static page is generated without query parameters. The router still
+  // provides the current search string once the browser has hydrated it.
+  const search = useSyncExternalStore(subscribeToLocation, () => location.search, () => "");
   const requestedOperation = new URLSearchParams(search).get("operation");
   const operation = isGitoryxOperation(requestedOperation) ? requestedOperation : null;
 
@@ -67,7 +73,7 @@ export default function GitoryxLearning() {
               <img
                 src="/guides/gitoryx/commit-graph-light.png"
                 alt={t("gitoryx.start.screenshotAlt")}
-                className="h-auto w-full"
+                className="block aspect-[1241/789] h-auto w-full"
                 width={1241}
                 height={789}
                 fetchPriority="high"

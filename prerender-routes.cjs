@@ -2,9 +2,10 @@
 
 const fs = require('fs');
 const path = require('path');
+const { pathToFileURL } = require('node:url');
 const Beasties = require('beasties');
 const { SITE_URL } = require('./src/config/site.cjs');
-const gitoryxGuide = require('./src/lib/gitoryxGuide.json');
+
 
 const DIST_DIR = path.join(__dirname, 'dist');
 const INDEX_FILE = path.join(DIST_DIR, 'index.html');
@@ -334,46 +335,6 @@ const buildStructuredData = (route, locale) => {
   const description = t(locale, `seo.${route.key}.description`);
   const url = getLocalizedUrl(route.path, locale);
 
-  if (route.key === 'home') {
-    const appSchema = {
-      '@context': 'https://schema.org',
-      '@type': 'WebApplication',
-      name: 'Game4Git',
-      url,
-      description,
-      applicationCategory: 'EducationalApplication',
-      operatingSystem: 'Any',
-      inLanguage: locale,
-      isAccessibleForFree: true,
-      offers: {
-        '@type': 'Offer',
-        price: '0',
-        priceCurrency: 'USD',
-      },
-      publisher: {
-        '@type': 'Organization',
-        name: 'Game4Git',
-        url: SITE_URL,
-      },
-    };
-
-    const faqSchema = buildFaqSchemaBlock(
-      [1, 2, 3, 4].map((index) => ({
-        q: t(locale, `home.faq.q${index}`),
-        a: t(locale, `home.faq.a${index}`),
-      }))
-    );
-
-    return [
-      '    <script data-rh="true" type="application/ld+json">',
-      `      ${JSON.stringify(appSchema)}`,
-      '    </script>',
-      '    <script data-rh="true" type="application/ld+json">',
-      `      ${JSON.stringify(faqSchema)}`,
-      '    </script>',
-    ].join('\n');
-  }
-
   const pageSchema = {
     '@context': 'https://schema.org',
     '@type': 'WebPage',
@@ -390,14 +351,11 @@ const buildStructuredData = (route, locale) => {
 
   const faqEntries = isLandingRoute(route.key)
     ? t(locale, `landingPages.${route.key}.faq`, [])
-    : route.key === 'gdb' || route.key === 'valgrind' || route.key === 'gitoryx'
+    : route.key === 'gdb' || route.key === 'valgrind'
       ? [1, 2, 3, 4]
           .map((index) => ({
             q: t(locale, `${route.key}.faq.q${index}`),
-            a: [
-              t(locale, `${route.key}.faq.a${index}`),
-              route.key === 'gitoryx' && index === 3 ? gitoryxGuide.terminalCommand : '',
-            ].filter(Boolean).join(' '),
+            a: t(locale, `${route.key}.faq.a${index}`),
           }))
           .filter((entry) => entry.q && entry.a)
       : [];
@@ -421,9 +379,7 @@ const buildStructuredData = (route, locale) => {
       ? 'gdb.pageTitle'
       : route.key === 'valgrind'
         ? 'valgrind.pageTitle'
-        : route.key === 'gitoryx'
-          ? 'gitoryx.pageTitle'
-          : null;
+        : null;
 
   const breadcrumbItems = guidePageTitleKey
       ? [
@@ -449,67 +405,6 @@ const buildStructuredData = (route, locale) => {
   }
 
   return schemaBlocks.join('\n');
-};
-
-const buildHomeMarkup = (locale) => {
-  const gdbPath = getLocalizedPath('/gdb', locale);
-  const valgrindPath = getLocalizedPath('/valgrind', locale);
-  const gitoryxPath = getLocalizedPath('/gitoryx', locale);
-  const guideRoutes = [
-    { key: 'gitoryx', path: '/gitoryx' },
-    { key: 'gitPracticeGame', path: '/git-practice-game' },
-    { key: 'gitBranchPractice', path: '/git-branch-practice' },
-    { key: 'gitMergeConflicts', path: '/git-merge-conflicts' },
-    { key: 'valgrindMemoryLeaks', path: '/valgrind-memory-leaks' },
-  ];
-
-  return `
-      <main class="container min-h-screen px-4 sm:px-6 lg:px-8 py-8">
-        <header class="mx-auto max-w-3xl text-center">
-          <p class="text-sm text-muted-foreground">Game4Git</p>
-          <h1 class="text-3xl sm:text-4xl font-bold tracking-tight">${escapeHtml(t(locale, 'general.title'))}</h1>
-          <p class="mt-3 text-sm sm:text-base text-muted-foreground">${escapeHtml(t(locale, 'home.seoIntroShort'))}</p>
-          <a class="mt-5 inline-flex min-h-11 items-center rounded-lg border border-orange-brand bg-background px-4 text-sm font-semibold text-orange-brand-accessible dark:border-orange-400 dark:text-orange-300" href="${escapeHtml(gitoryxPath)}">${escapeHtml(t(locale, 'home.gitoryxCta'))}</a>
-        </header>
-        <section class="mx-auto max-w-3xl mt-8 rounded-xl border bg-card p-6">
-          <h2 class="text-xl font-semibold">${escapeHtml(t(locale, 'welcome.title'))}</h2>
-          <p class="mt-2 text-sm text-muted-foreground">${escapeHtml(t(locale, 'welcome.introShortImproved'))}</p>
-          <div class="mt-4 flex flex-wrap gap-3">
-            <a class="underline" href="${escapeHtml(gdbPath)}">GDB</a>
-            <a class="underline" href="${escapeHtml(valgrindPath)}">Valgrind</a>
-          </div>
-        </section>
-        <section class="mx-auto max-w-6xl mt-8">
-          <h2 class="text-xl font-semibold text-center">${escapeHtml(t(locale, 'home.guidesTitle'))}</h2>
-          <p class="mt-2 text-sm text-muted-foreground text-center max-w-3xl mx-auto">${escapeHtml(t(locale, 'home.guidesDescription'))}</p>
-          <div class="mt-4 grid gap-4 md:grid-cols-2 xl:grid-cols-4">
-            ${guideRoutes
-              .map(
-                (route) => `
-            <article class="rounded-xl border bg-card p-4">
-              <h3 class="font-medium">${escapeHtml(getRouteTitle(locale, route.key))}</h3>
-              <p class="mt-2 text-sm text-muted-foreground">${escapeHtml(getRouteDescription(locale, route.key))}</p>
-              <a class="mt-4 inline-flex text-sm underline" href="${escapeHtml(getLocalizedPath(route.path, locale))}">${escapeHtml(t(locale, 'home.guidesPrimaryCta'))}</a>
-            </article>`
-              )
-              .join('')}
-          </div>
-        </section>
-        <section class="mx-auto max-w-3xl mt-8">
-          <h2 class="text-xl font-semibold">${escapeHtml(t(locale, 'home.faqTitle'))}</h2>
-          <dl class="mt-4 space-y-4">
-            ${[1, 2, 3, 4]
-              .map(
-                (index) => `
-            <div class="rounded-lg border bg-card p-4">
-              <dt class="font-medium">${escapeHtml(t(locale, `home.faq.q${index}`))}</dt>
-              <dd class="mt-2 text-sm text-muted-foreground">${escapeHtml(t(locale, `home.faq.a${index}`))}</dd>
-            </div>`
-              )
-              .join('')}
-          </dl>
-        </section>
-      </main>`;
 };
 
 const buildGdbMarkup = (locale) => {
@@ -831,95 +726,12 @@ const buildLandingMarkup = (route, locale) => {
       </div>`;
 };
 
-const buildGitoryxMarkup = (locale) => {
-  const homePath = getLocalizedPath('/', locale);
-  const playgroundPath = getLocalizedPath('/playground', locale);
-  const cheatItems = gitoryxGuide.commands
-    .map((row) => {
-      const visual = t(locale, `gitoryx.cheatsheet.items.${row.key}`);
-      return visual
-        ? `<li><code>${escapeHtml(row.cli)}</code> · ${escapeHtml(visual)}</li>`
-        : '';
-    })
-    .filter(Boolean)
-    .join('\n            ');
-  const pathSteps = gitoryxGuide.steps
-    .map((step) => `<li>
-      <h3 class="font-semibold">${escapeHtml(t(locale, `gitoryx.start.steps.${step}.title`))}</h3>
-      <p>${escapeHtml(t(locale, `gitoryx.start.steps.${step}.body`))
-        .replaceAll('&lt;strong&gt;', '<strong class="font-semibold text-foreground" lang="en">')
-        .replaceAll('&lt;/strong&gt;', '</strong>')}</p>
-      ${step === 'clone' ? `<code class="break-all">${escapeHtml(gitoryxGuide.practiceRepo)}</code>` : ''}
-    </li>`)
-    .join('');
-  const faqItems = [1, 2, 3, 4]
-    .map(
-      (n) => `
-            <div>
-              <dt class="font-medium">${escapeHtml(t(locale, `gitoryx.faq.q${n}`))}</dt>
-              <dd class="mt-2 text-sm text-muted-foreground">
-                <p>${escapeHtml(t(locale, `gitoryx.faq.a${n}`))}</p>
-                ${n === 3 ? `<pre class="mt-2 overflow-x-auto rounded-md bg-muted px-3 py-2.5 text-sm text-foreground"><code>${escapeHtml(gitoryxGuide.terminalCommand)}</code></pre>` : ''}
-              </dd>
-            </div>`
-    )
-    .join('');
-
-  return `
-      <main class="container min-h-screen px-4 sm:px-6 lg:px-8 py-8">
-        <header class="mx-auto max-w-3xl rounded-xl border border-border/60 bg-surface-warm p-5 dark:bg-muted/20 sm:p-8">
-          <a class="underline text-sm" href="${escapeHtml(homePath)}">${escapeHtml(t(locale, 'common.backToHome', 'Back to Home'))}</a>
-          <h1 class="mt-3 text-3xl sm:text-4xl font-extrabold tracking-tight">${escapeHtml(t(locale, 'gitoryx.start.headline'))}</h1>
-          <p class="mt-3 text-sm sm:text-base text-muted-foreground">${escapeHtml(t(locale, 'gitoryx.start.summary'))}</p>
-        </header>
-        <figure class="mx-auto mt-6 max-w-3xl">
-          <picture class="block overflow-hidden rounded-xl border border-border bg-card shadow-sm">
-            <source type="image/webp" srcset="/guides/gitoryx/commit-graph-light-sm.webp 800w, /guides/gitoryx/commit-graph-light.webp 1241w, /guides/gitoryx/commit-graph-light-2x.webp 2482w" sizes="(min-width: 1200px) 630px, (min-width: 768px) 54vw, calc(100vw - 2rem)">
-            <img src="/guides/gitoryx/commit-graph-light.png" alt="${escapeHtml(t(locale, 'gitoryx.start.screenshotAlt'))}" class="h-auto w-full" width="1241" height="789" fetchpriority="high">
-          </picture>
-        </figure>
-        <section id="practice" class="mx-auto max-w-3xl mt-8 rounded-xl border bg-card p-6">
-          <h2 class="text-xl font-semibold">${escapeHtml(t(locale, 'gitoryx.start.practiceTitle'))}</h2>
-          <p class="mt-2 text-sm text-muted-foreground">${escapeHtml(t(locale, 'gitoryx.start.practiceLead'))}</p>
-        </section>
-        <section id="quick-start" class="mx-auto max-w-3xl mt-8 rounded-xl border bg-card p-6">
-          <h2 class="text-xl font-semibold">${escapeHtml(t(locale, 'gitoryx.start.title'))}</h2>
-          <p class="mt-2 text-sm text-muted-foreground">${escapeHtml(t(locale, 'gitoryx.start.lead'))}</p>
-          <p class="mt-4 text-sm"><a class="underline" href="${escapeHtml(gitoryxGuide.downloadUrl)}">${escapeHtml(t(locale, 'gitoryx.start.download'))}</a></p>
-          <ol class="mt-4 list-decimal pl-5 space-y-4 text-sm">${pathSteps}</ol>
-          <aside class="mt-6 rounded-2xl bg-sheet-dark p-5 text-white">
-            <h3 class="font-semibold">${escapeHtml(t(locale, 'gitoryx.offer.title'))}</h3>
-            <p class="mt-2 text-sm">${escapeHtml(t(locale, 'gitoryx.offer.benefit'))}</p>
-            <p class="mt-4 text-sm font-semibold text-slate-200">${escapeHtml(t(locale, 'gitoryx.offer.terms'))}</p>
-            <code class="mt-2 inline-block select-all rounded-lg border border-slate-500 bg-slate-800 px-4 py-2 font-mono text-2xl font-semibold tracking-wide text-white sm:text-3xl">${escapeHtml(gitoryxGuide.promoCode)}</code>
-            <p class="mt-2 text-sm">${escapeHtml(t(locale, 'gitoryx.offer.disclosure'))}</p>
-            <p class="mt-4 text-sm"><a class="inline-flex min-h-11 items-center rounded-lg bg-orange-brand px-4 py-2 font-semibold text-white hover:bg-orange-brand-hover" rel="sponsored" href="${escapeHtml(gitoryxGuide.proUrl)}">${escapeHtml(t(locale, 'gitoryx.offer.cta'))}</a></p>
-          </aside>
-        </section>
-        <section class="mx-auto max-w-3xl mt-8 rounded-xl border bg-card p-6">
-          <h2 class="text-xl font-semibold">${escapeHtml(t(locale, 'gitoryx.cheatsheet.title'))}</h2>
-          <ul class="mt-4 space-y-2 text-sm text-muted-foreground">${cheatItems}</ul>
-          <p class="mt-4 text-sm"><a class="underline" href="${escapeHtml(playgroundPath)}">${escapeHtml(t(locale, 'gitoryx.try.backPlayground'))}</a></p>
-        </section>
-        <section class="mx-auto max-w-3xl mt-8 rounded-xl border bg-card p-6">
-          <h2 class="text-xl font-semibold">${escapeHtml(t(locale, 'gitoryx.faqTitle'))}</h2>
-          <dl class="mt-4 space-y-4">
-            ${faqItems}
-          </dl>
-        </section>
-      </main>`;
-};
-
 const buildRouteMarkup = (route, locale) => {
   switch (route.key) {
     case 'gdb':
       return buildGdbMarkup(locale);
     case 'valgrind':
       return buildValgrindMarkup(locale);
-    case 'gitoryx':
-      return buildGitoryxMarkup(locale);
-    case 'home':
-      return buildHomeMarkup(locale);
     case 'playground':
       return buildPlaygroundMarkup(locale);
     default:
@@ -938,11 +750,18 @@ const addCriticalPreloads = (template, routeKey) => {
     );
   }
   if (routeKey === 'gitoryx') {
-    // The Gitoryx screenshot is the LCP element but is rendered client-side, so the
-    // browser would only discover it after JS runs. Preload it with the same srcset/sizes.
+    // Match the responsive sources used by the guide's hero picture.
     parts.push(
       `\n    <link rel="preload" href="/guides/gitoryx/commit-graph-light-sm.webp" as="image" type="image/webp" imagesrcset="/guides/gitoryx/commit-graph-light-sm.webp 800w, /guides/gitoryx/commit-graph-light.webp 1241w, /guides/gitoryx/commit-graph-light-2x.webp 2482w" imagesizes="(min-width: 1200px) 630px, (min-width: 768px) 54vw, calc(100vw - 2rem)" fetchpriority="high">`
     );
+  }
+  if (routeKey === 'home' || routeKey === 'gitoryx') {
+    for (const weight of [400, 700]) {
+      const font = MANIFEST?.[`node_modules/@fontsource/dm-sans/files/dm-sans-latin-${weight}-normal.woff2`];
+      if (font?.file) {
+        parts.push(`\n    <link rel="preload" href="/${font.file}" as="font" type="font/woff2" crossorigin>`);
+      }
+    }
   }
   const assetsDir = path.join(DIST_DIR, 'assets');
   if (fs.existsSync(assetsDir)) {
@@ -988,6 +807,39 @@ const injectRouteIntoTemplate = (template, route, locale) =>
       `<!-- STRUCTURED_DATA_START -->\n${buildStructuredData(route, locale)}\n    <!-- STRUCTURED_DATA_END -->`
     )
     .replace('<!-- APP_HTML -->', buildRouteMarkup(route, locale));
+
+const injectReactIntoTemplate = (template, route, locale, { markup, head }) =>
+  addCriticalPreloads(template, route.key)
+    .replace(/<html lang="[^"]*">/, `<html lang="${locale}">`)
+    .replace(/<!-- SEO_START -->[\s\S]*?<!-- STRUCTURED_DATA_END -->/, () => head)
+    .replace('<div id="root"><!-- APP_HTML --></div>', () => `<div id="root" data-prerendered>${markup}</div>`);
+
+const writeNotFoundPage = (locale) => {
+  const title = escapeHtml(t(locale, 'errors.notFound', 'Page not found'));
+  const back = escapeHtml(t(locale, 'common.backToHome'));
+  const html = `<!doctype html>
+<html lang="${locale}">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex, follow">
+  <title>${title} | Game4Git</title>
+  <link rel="icon" href="/favicon-32x32.png">
+  <style>
+    body { margin: 0; background: #faf9f7; color: #18181b; font: 1rem/1.5 system-ui, sans-serif; }
+    main { display: grid; min-height: 100vh; place-content: center; padding: 0 1rem; text-align: center; }
+    h1 { font-size: 3rem; margin: 0; }
+    a { color: #a33119; }
+    @media (prefers-color-scheme: dark) {
+      body { background: #18181b; color: #faf9f7; }
+      a { color: #fdba74; }
+    }
+  </style>
+</head>
+<body><main><h1>404</h1><p>${title}</p><a href="${getLocalizedPath('/', locale)}">${back}</a></main></body>
+</html>`;
+  fs.writeFileSync(path.join(DIST_DIR, getLocalizedPath('/', locale), '404.html'), html);
+};
 
 const writeHtmlFile = (relativePath, html) => {
   const normalizedPath = relativePath.replace(/^\/+/, '');
@@ -1042,16 +894,52 @@ const prerender = async () => {
     logLevel: 'silent',
   });
 
-  for (const route of ROUTES) {
-    for (const locale of LOCALES) {
-      const outputPath = getLocalizedPath(route.path, locale);
-      const html = injectRouteIntoTemplate(template, route, locale);
-      writeHtmlFile(outputPath, await inlineCriticalCss(beasties, html));
-    }
-  }
+  const { build } = await import('vite');
+  const serverDir = fs.mkdtempSync(path.join(__dirname, 'node_modules', '.game4git-prerender-'));
+  try {
+    await build({
+      configFile: false,
+      publicDir: false,
+      resolve: { alias: { '@': path.join(__dirname, 'src') } },
+      esbuild: { jsx: 'automatic' },
+      ssr: { noExternal: ['react-helmet-async'] },
+      build: {
+        ssr: 'src/prerender.tsx',
+        outDir: serverDir,
+        target: 'node18',
+        rollupOptions: { output: { entryFileNames: 'prerender.mjs', chunkFileNames: '[name]-[hash].mjs' } },
+      },
+      logLevel: 'warn',
+    });
+    const { getDocumentPaths, getPrerenderedPath, render } = await import(
+      pathToFileURL(path.join(serverDir, 'prerender.mjs')).href
+    );
 
-  writeHtmlFile('/admin', await inlineCriticalCss(beasties, buildAdminHtml(template)));
-  console.log('✅ Prerender generated (critical CSS inlined, route chunks preloaded).');
+    for (const route of ROUTES) {
+      for (const locale of LOCALES) {
+        const outputPath = getLocalizedPath(route.path, locale);
+        if (getPrerenderedPath(outputPath)) {
+          const page = await render(outputPath);
+          // Keep these pages fully styled from first paint, including below the fold.
+          writeHtmlFile(outputPath, injectReactIntoTemplate(template, route, locale, page));
+        } else {
+          const html = injectRouteIntoTemplate(template, route, locale);
+          writeHtmlFile(outputPath, await inlineCriticalCss(beasties, html));
+        }
+      }
+    }
+    for (const locale of LOCALES) writeNotFoundPage(locale);
+
+    writeHtmlFile('/admin', await inlineCriticalCss(beasties, buildAdminHtml(template)));
+    for (const pathname of getDocumentPaths()) {
+      if (!fs.existsSync(path.join(DIST_DIR, pathname, 'index.html'))) {
+        throw new Error(`Missing HTML for React route ${pathname}`);
+      }
+    }
+    console.log('Prerender generated for all public routes.');
+  } finally {
+    fs.rmSync(serverDir, { recursive: true, force: true });
+  }
 };
 
 prerender().catch((error) => {

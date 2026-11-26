@@ -1097,14 +1097,20 @@ async function handleAnalyticsTrack(
   return response;
 }
 
+function notFoundResponse(response: Response): Response {
+  const headers = new Headers(response.headers);
+  headers.set("Cache-Control", "no-store");
+  headers.set("X-Robots-Tag", "noindex");
+  return new Response(response.body, { status: 404, headers });
+}
+
 export default {
-  async fetch(request: Request, env: Env) {
+  async fetch(request: Request, env: Env, context: { waitUntil(promise: Promise<unknown>): void }) {
     const url = new URL(request.url);
     const pathname = url.pathname;
-    const ip = request.headers.get("CF-Connecting-IP") || "unknown";
-    const ipHash = await hashIp(ip, env.SESSION_SECRET);
-
     if (isAnalyticsApiPath(pathname)) {
+      const ip = request.headers.get("CF-Connecting-IP") || "unknown";
+      const ipHash = await hashIp(ip, env.SESSION_SECRET);
       if (pathname === "/api/admin/login" && request.method === "POST") {
         return handleAdminLogin(request, env, ipHash);
       }
@@ -1129,18 +1135,26 @@ export default {
 
     const redirectUrl = getCanonicalRedirectUrl(request.url, request.headers);
     if (redirectUrl) {
-      return Response.redirect(redirectUrl, 301);
+      const target = new URL(redirectUrl);
+      // Canonicalize existing pages without adding a redirect in front of a 404.
+      if (target.origin === url.origin && target.pathname !== pathname && target.pathname !== "/admin/stats/") {
+        const asset = await env.ASSETS.fetch(new Request(target, request));
+        if (asset.status === 404) return notFoundResponse(asset);
+      }
+      return Response.redirect(target, 301);
     }
 
-    if (pathname === "/admin/stats/") {
+    if (pathname === "/admin/stats/" || pathname === "/admin/stats") {
       return Response.redirect(new URL("/admin/", request.url), 301);
     }
 
     const response = await env.ASSETS.fetch(request);
 
-    if (isAdminPath(pathname)) {
+    if (pathname === "/admin/" && response.ok) {
       const sessionToken = parseAdminSessionCookie(request);
       if (sessionToken) {
+        const ip = request.headers.get("CF-Connecting-IP") || "unknown";
+        const ipHash = await hashIp(ip, env.SESSION_SECRET);
         const validation = await validateAdminSession(env.ANALYTICS_DB, sessionToken, ipHash);
         if (!validation.valid) {
           // Response.redirect() headers are immutable — build a mutable 302 so we can clear the cookie.
@@ -1151,12 +1165,16 @@ export default {
           clearAdminSessionCookie(redirect);
           return redirect;
         }
-      } else if (!pathname.endsWith("/")) {
-        return Response.redirect(new URL("/admin/", request.url), 302);
       }
     }
 
-    await cleanupOldData(env.ANALYTICS_DB);
+    if (response.status === 404 || (response.ok && /^\/(?:(?:es|ca|fr)\/)?404\/$/.test(pathname))) {
+      return notFoundResponse(response);
+    }
+
+    if (request.method === "GET" && response.ok && response.headers.get("Content-Type")?.includes("text/html")) {
+      context.waitUntil(cleanupOldData(env.ANALYTICS_DB));
+    }
 
     return response;
   },

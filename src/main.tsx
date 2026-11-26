@@ -1,10 +1,12 @@
-import { createRoot } from 'react-dom/client'
-import App from './App.tsx'
+import { createRoot, hydrateRoot } from 'react-dom/client'
+import { createBrowserRouter, RouterProvider } from 'react-router-dom'
+import App, { createRoutes, loadPrerenderedPage } from './App.tsx'
+import { getLocaleFromPathname } from './lib/localizedRoutes'
 import '@fontsource/dm-sans/400.css'
 import '@fontsource/dm-sans/600.css'
 import '@fontsource/dm-sans/700.css'
 import './index.css'
-import './i18n'
+import i18n, { i18nReady } from './i18n'
 
 import { HelmetProvider } from 'react-helmet-async';
 import { ErrorBoundary } from './components/ErrorBoundary.tsx';
@@ -33,13 +35,35 @@ void registerBrowserWebMCPTools().catch((error) => {
   console.warn("Unable to register Game4Git WebMCP tools", error);
 });
 
-// Usar createRoot (no hydrateRoot): el prerender genera HTML estático con
-// plantillas que no coincide con el árbol de React. hydrateRoot provocaría
-// errores #418/#423. createRoot reemplaza el contenido (útil para SEO).
-createRoot(rootElement).render(
-  <ErrorBoundary>
-    <HelmetProvider>
-      <App />
-    </HelmetProvider>
-  </ErrorBoundary>
-);
+async function mount(root: HTMLElement) {
+  const { pathname } = window.location;
+  const shouldHydrate = root.hasAttribute("data-prerendered");
+  const [, initialPage] = await Promise.all([
+    i18nReady.then(() => i18n.changeLanguage(getLocaleFromPathname(pathname))),
+    shouldHydrate ? loadPrerenderedPage(pathname) : undefined,
+  ]);
+  const router = createBrowserRouter(createRoutes(initialPage));
+  const app = (
+    <ErrorBoundary>
+      <HelmetProvider>
+        <App><RouterProvider router={router} /></App>
+      </HelmetProvider>
+    </ErrorBoundary>
+  );
+
+  if (shouldHydrate && initialPage) {
+    hydrateRoot(root, app, {
+      onRecoverableError(error) {
+        console.error("Unable to hydrate the prerendered page", error);
+        if (sentryDsn) Sentry.captureException(error);
+      },
+    });
+  } else {
+    createRoot(root).render(app);
+  }
+}
+
+void mount(rootElement).catch((error) => {
+  console.error("Unable to start Game4Git", error);
+  if (sentryDsn) Sentry.captureException(error);
+});
