@@ -462,7 +462,9 @@ const buildHomeMarkup = (locale) => {
 
   // The hero mirrors the one in src/pages/Landing.tsx, same classes and text. Its
   // paragraph is the LCP element: if React's version is larger than the prerendered
-  // one, LCP is only reached after all the JavaScript has run.
+  // one, LCP is only reached after all the JavaScript has run. The <!-- --> marks
+  // split text nodes where React does: shaping differs by a fraction of a pixel
+  // otherwise, which is enough to count as a larger element. See also inlineHeroFont.
   const text = (key) => escapeHtml(t(locale, key));
   const link = (pathname, label) =>
     `<a href="${escapeHtml(getLocalizedPath(pathname, locale))}" class="underline hover:text-primary">${label}</a>`;
@@ -472,6 +474,7 @@ const buildHomeMarkup = (locale) => {
   const conflicts = link('/git-merge-conflicts', text('landingPages.gitMergeConflicts.eyebrow'));
   const leaks = link('/valgrind-memory-leaks', text('landingPages.valgrindMemoryLeaks.eyebrow'));
   const and = text('home.seoIntroAnd');
+  const split = '<!-- -->';
 
   return `
       <main>
@@ -484,8 +487,8 @@ const buildHomeMarkup = (locale) => {
                 </div>
                 <h1 class="text-3xl sm:text-4xl md:text-5xl font-extrabold tracking-tight leading-tight mb-4">${text('general.title')}</h1>
                 <section class="max-w-lg mb-6">
-                  <p class="text-sm text-muted-foreground leading-relaxed sm:hidden">${text('home.seoIntroMobile')} ${link('/playground', text('nav.playground'))} · ${practice} · ${gitoryx} · ${branches} · ${conflicts}.</p>
-                  <p class="hidden sm:block text-sm text-muted-foreground leading-relaxed">${text('home.seoIntroShort')} ${practice} ${and} ${branches}, ${conflicts}, ${gitoryx}, ${leaks}. ${link('/gdb', 'GDB')} ${and} ${link('/valgrind', 'Valgrind')} ${text('home.seoIntroTailShort')}</p>
+                  <p class="text-sm text-muted-foreground leading-relaxed sm:hidden">${text('home.seoIntroMobile')}${split} ${link('/playground', text('nav.playground'))} · ${practice} · ${gitoryx} · ${branches} · ${conflicts}.</p>
+                  <p class="hidden sm:block text-sm text-muted-foreground leading-relaxed">${text('home.seoIntroShort')}${split} ${practice} ${split}${and}${split} ${branches}, ${conflicts}, ${gitoryx}, ${leaks}.${split} ${link('/gdb', 'GDB')} ${split}${and}${split} ${link('/valgrind', 'Valgrind')} ${split}${text('home.seoIntroTailShort')}</p>
                 </section>
                 <div class="flex flex-wrap items-center gap-2">
                   <a class="inline-flex min-h-11 items-center rounded-lg border border-orange-brand bg-background px-4 text-sm font-semibold text-orange-brand-accessible dark:border-orange-400 dark:text-orange-300" href="${escapeHtml(gitoryxPath)}">${text('home.gitoryxCta')}</a>
@@ -1009,6 +1012,18 @@ const injectRouteIntoTemplate = (template, route, locale) =>
     )
     .replace('<!-- APP_HTML -->', buildRouteMarkup(route, locale));
 
+// The home LCP is the hero paragraph, painted before any stylesheet arrives. With
+// its font inline, that first paint already has the final size, so React replacing
+// the paragraph later does not register a new, later LCP.
+const inlineHeroFont = (html) => {
+  const font = fs.readFileSync(require.resolve('@fontsource/dm-sans/files/dm-sans-latin-400-normal.woff2'));
+  // At the end of <head>: <meta charset> must stay within the first 1024 bytes.
+  return html.replace(
+    '</head>',
+    `<style>@font-face{font-family:"DM Sans";font-style:normal;font-weight:400;font-display:block;src:url(data:font/woff2;base64,${font.toString('base64')}) format("woff2");unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}</style></head>`
+  );
+};
+
 const writeHtmlFile = (relativePath, html) => {
   const normalizedPath = relativePath.replace(/^\/+/, '');
   const targetFile = relativePath === '/' ? INDEX_FILE : path.join(DIST_DIR, normalizedPath, 'index.html');
@@ -1066,7 +1081,8 @@ const prerender = async () => {
     for (const locale of LOCALES) {
       const outputPath = getLocalizedPath(route.path, locale);
       const html = injectRouteIntoTemplate(template, route, locale);
-      writeHtmlFile(outputPath, await inlineCriticalCss(beasties, html));
+      const page = await inlineCriticalCss(beasties, html);
+      writeHtmlFile(outputPath, route.key === 'home' ? inlineHeroFont(page) : page);
     }
   }
 
