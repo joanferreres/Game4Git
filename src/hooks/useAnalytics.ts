@@ -1,5 +1,7 @@
 import { useEffect, useRef } from 'react';
 import { useLocation } from 'react-router-dom';
+import { sendDeferredPageview } from '@/lib/deferredPageview';
+import { ensureAnalyticsCookies } from '@/lib/analyticsClient';
 import { ensureTurnstileWidget, getTurnstileToken, resetTurnstile } from '@/lib/turnstile';
 
 interface UtmParams {
@@ -59,26 +61,42 @@ function waitForInteraction(): Promise<void> {
   return interactionPromise;
 }
 
-async function sendAnalyticsEvent(path: string): Promise<void> {
-  try {
-    await waitForInteraction();
-    // Wait for the widget so the pageview can get a token.
-    // Still fail-open: if Turnstile is slow/blocked, track with verified=0.
-    await ensureTurnstileWidget();
-    const turnstileToken = await getTurnstileToken('analytics', 4000);
-    const utm = extractUtmParams();
-    const referrer = getReferrer();
+async function getPageviewToken(): Promise<string | null> {
+  // Wait for the widget so the pageview can get a token.
+  // Still fail-open: if Turnstile is slow/blocked, track with verified=0.
+  await ensureTurnstileWidget();
+  return getTurnstileToken('analytics', 4000);
+}
 
-    await fetch('/api/analytics/track', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ path, referrer, utm, turnstileToken }),
-      credentials: 'include',
+async function sendAnalyticsEvent(path: string): Promise<void> {
+  // Read these now: the visitor may have navigated by the time the event is sent.
+  const utm = extractUtmParams();
+  const referrer = getReferrer();
+  let usedTurnstile = false;
+
+  try {
+    ensureAnalyticsCookies();
+    await sendDeferredPageview({
+      page: window,
+      ready: waitForInteraction(),
+      getToken: () => {
+        usedTurnstile = true;
+        return getPageviewToken();
+      },
+      send: (turnstileToken, leaving) =>
+        fetch('/api/analytics/track', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ path, referrer, utm, turnstileToken: turnstileToken ?? undefined }),
+          credentials: 'include',
+          // Lets the request finish after the page is gone.
+          keepalive: leaving,
+        }),
     });
   } catch (e) {
     console.debug('Analytics tracking failed:', e);
   } finally {
-    resetTurnstile();
+    if (usedTurnstile) resetTurnstile();
   }
 }
 
