@@ -8,7 +8,7 @@ const app = await readFile(new URL("../src/App.tsx", import.meta.url), "utf8");
 
 assert.match(
   worker,
-  /function isAnalyticsApiPath\(pathname: string\): boolean \{\s*return pathname\.startsWith\("\/api\/admin\/"\) \|\| pathname === "\/api\/analytics\/track";/s,
+  /function isAnalyticsApiPath\(pathname: string\): boolean \{\s*return pathname\.startsWith\("\/api\/admin\/"\) \|\| pathname === "\/api\/analytics\/track" \|\| pathname === "\/api\/analytics\/click";/s,
   "the Worker must route public analytics events as API requests"
 );
 

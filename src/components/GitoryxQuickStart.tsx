@@ -3,6 +3,7 @@ import { useTranslation } from "react-i18next";
 import { GitoryxCopyButton } from "@/components/GitoryxCopyButton";
 import { Button } from "@/components/ui/button";
 import guide from "@/lib/gitoryxGuide.json";
+import { gitoryxLinkTracking } from "@/lib/analyticsClient";
 
 export function GitoryxQuickStart() {
   const { t } = useTranslation();
@@ -16,7 +17,7 @@ export function GitoryxQuickStart() {
           </h2>
           <p className="mt-3 max-w-sm text-sm leading-relaxed text-muted-foreground">{t("gitoryx.start.lead")}</p>
           <Button asChild variant="outline" className="mt-5 min-h-11 gap-2 rounded-lg">
-            <a href={guide.downloadUrl} target="_blank" rel="noopener noreferrer">
+            <a href={guide.downloadUrl} {...gitoryxLinkTracking("download")} target="_blank" rel="noopener noreferrer">
               <Download aria-hidden size={16} />
               {t("gitoryx.start.download")}
             </a>
@@ -62,7 +63,7 @@ export function GitoryxQuickStart() {
           <p className="mt-3 text-sm text-slate-300">{t("gitoryx.offer.disclosure")}</p>
         </div>
         <Button asChild variant="brand" className="h-auto min-h-11 w-fit whitespace-normal px-4 py-2 ring-offset-slate-900 focus-visible:ring-white">
-          <a href={guide.proUrl} target="_blank" rel="sponsored noopener noreferrer">
+          <a href={guide.proUrl} {...gitoryxLinkTracking("pro")} target="_blank" rel="sponsored noopener noreferrer">
             {t("gitoryx.offer.cta")}
             <ExternalLink aria-hidden size={16} className="ml-2 shrink-0" />
           </a>

@@ -1,4 +1,5 @@
 import { useEffect } from "react";
+import { gitoryxLinkTracking } from "@/lib/analyticsClient";
 import { Link, useLocation } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import { Button } from "@/components/ui/button";
@@ -111,7 +112,7 @@ export default function GitoryxLearning() {
             ))}
           </dl>
           <div className="mt-5 flex flex-wrap gap-x-5 gap-y-3">
-            <a href="https://www.gitoryx.com/tutorials" className="inline-flex min-h-11 items-center text-sm font-medium underline underline-offset-4">
+            <a href="https://www.gitoryx.com/tutorials" {...gitoryxLinkTracking("tutorials")} className="inline-flex min-h-11 items-center text-sm font-medium underline underline-offset-4">
               {t("gitoryx.start.officialTutorials")}
             </a>
             <Link to={localizePath("/playground")} className="inline-flex min-h-11 items-center text-sm font-medium underline underline-offset-4">

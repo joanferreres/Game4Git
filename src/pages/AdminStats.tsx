@@ -6,45 +6,17 @@ import { Label } from "@/components/ui/label";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Switch } from "@/components/ui/switch";
 import { Badge } from "@/components/ui/badge";
-import { AlertCircle, Shield, Eye, EyeOff, LogOut, RefreshCw, BarChart2, Users, Globe, MousePointer, ChevronLeft, Download, Activity } from "lucide-react";
+import { AlertCircle, Shield, Eye, EyeOff, LogOut, RefreshCw, BarChart2, ChevronLeft, Download } from "lucide-react";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import LanguageSelector from "@/components/LanguageSelector";
 import { useTranslation } from "react-i18next";
 import { toast } from "sonner";
-import { DualTimelineChart } from "@/components/admin/stats/DualTimelineChart";
-import { BreakdownDonut } from "@/components/admin/stats/BreakdownDonut";
-import { CountryChoropleth } from "@/components/admin/stats/CountryChoropleth";
-import { WeeklyHeatmap } from "@/components/admin/stats/WeeklyHeatmap";
-import { TopPagesTable } from "@/components/admin/stats/TopPagesTable";
-
-type TimeRange = "24h" | "7d" | "30d" | "90d";
-
-interface StatsData {
-  range: TimeRange;
-  overview: {
-    uniqueVisitors: number;
-    pageViews: number;
-    sessions: number;
-    activeNow: number;
-  };
-  previous: { uniqueVisitors: number; pageViews: number; sessions: number };
-  changes: { uniqueVisitors: number; pageViews: number; sessions: number };
-  timeline: Array<{ date: string; page_views: number; unique_visitors: number }>;
-  paths: Array<{ path: string; views: number; visitors: number }>;
-  referrers: Array<{ referrer: string; count: number }>;
-  utmSources: Array<{ utm_source: string; count: number }>;
-  countries: Array<{ country: string; count: number }>;
-  devices: Array<{ device_type: string; count: number }>;
-  browsers: Array<{ browser: string; count: number }>;
-  os: Array<{ os: string; count: number }>;
-  verification: { verifiedEvents: number; totalEvents: number; verifiedRate: number };
-  heatmap: Array<{ dow: number; hour: number; count: number }>;
-  comparison?: {
-    overview: { uniqueVisitors: number; pageViews: number; sessions: number };
-    timeline: Array<{ date: string; page_views: number; unique_visitors: number }>;
-  };
-}
+import { AudienceTab } from "@/components/admin/stats/AudienceTab";
+import { GitoryxTab } from "@/components/admin/stats/GitoryxTab";
+import { SourcesTab } from "@/components/admin/stats/SourcesTab";
+import { SummaryTab } from "@/components/admin/stats/SummaryTab";
+import type { StatsData, TimeRange } from "@/components/admin/stats/types";
 
 const TIME_RANGES: { value: TimeRange; label: string }[] = [
   { value: "24h", label: "24h" },
@@ -52,12 +24,6 @@ const TIME_RANGES: { value: TimeRange; label: string }[] = [
   { value: "30d", label: "30d" },
   { value: "90d", label: "90d" },
 ];
-
-const DEVICE_LABELS: Record<string, string> = {
-  desktop: "Desktop",
-  mobile: "Mobile",
-  tablet: "Tablet",
-};
 
 const COUNTRY_NAMES: Record<string, string> = {
   ES: "Spain", US: "United States", GB: "United Kingdom", DE: "Germany", FR: "France",
@@ -72,84 +38,6 @@ const COUNTRY_NAMES: Record<string, string> = {
   ID: "Indonesia", TR: "Turkey", IL: "Israel", AE: "UAE", SA: "Saudi Arabia",
   XX: "Unknown",
 };
-
-function formatNumber(num: number): string {
-  if (num >= 1_000_000) return `${(num / 1_000_000).toFixed(1)}M`;
-  if (num >= 1_000) return `${(num / 1_000).toFixed(1)}K`;
-  return String(num);
-}
-
-function getProgressWidth(value: number, max: number): number {
-  if (max === 0) return 0;
-  return Math.min(100, (value / max) * 100);
-}
-
-const StatCard = ({
-  title,
-  value,
-  icon: Icon,
-  trend,
-  description,
-}: {
-  title: string;
-  value: number | string;
-  icon: React.ComponentType<{ className?: string }>;
-  trend?: string;
-  description?: string;
-}) => (
-  <Card className="border-slate-200 bg-white shadow-none">
-    <CardContent className="p-5">
-      <div className="flex items-start justify-between gap-3">
-        <div className="min-w-0">
-          <p className="text-xs font-medium uppercase tracking-wide text-slate-500">{title}</p>
-          <p className="mt-1 text-2xl font-semibold tabular-nums tracking-tight text-slate-950">{value}</p>
-          {trend && (
-            <p className={`mt-1.5 text-xs font-medium ${trend.startsWith("-") ? "text-red-600" : "text-emerald-600"}`}>
-              {trend}
-            </p>
-          )}
-          {description && <p className="mt-1 text-xs text-slate-500">{description}</p>}
-        </div>
-        <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-md border border-slate-200 bg-slate-50 text-slate-600">
-          <Icon className="h-4 w-4" />
-        </div>
-      </div>
-    </CardContent>
-  </Card>
-);
-
-const RankedBars = ({
-  data,
-  labelKey,
-  valueKey,
-  maxValue,
-}: {
-  data: Array<Record<string, unknown>>;
-  labelKey: string;
-  valueKey: string;
-  maxValue: number;
-}) => (
-  <div className="space-y-2.5">
-    {data.map((item, index) => (
-      <div key={index} className="space-y-1">
-        <div className="flex items-center justify-between text-sm">
-          <span className="max-w-[160px] truncate pr-2 text-slate-600">{String(item[labelKey])}</span>
-          <span className="min-w-[48px] text-right font-medium tabular-nums text-slate-900">
-            {formatNumber(Number(item[valueKey]))}
-          </span>
-        </div>
-        <div className="h-1.5 overflow-hidden rounded-full bg-slate-100">
-          <div
-            className="h-full rounded-full bg-slate-500 transition-all duration-500"
-            style={{ width: `${getProgressWidth(Number(item[valueKey]), maxValue)}%` }}
-          />
-        </div>
-      </div>
-    ))}
-  </div>
-);
-
-const formatDelta = (value: number) => `${value > 0 ? "+" : ""}${value.toFixed(1)}%`;
 
 const AdminStats = () => {
   const { t, i18n } = useTranslation();
@@ -167,7 +55,7 @@ const AdminStats = () => {
   const [countryFilter, setCountryFilter] = useState("");
   const [compare, setCompare] = useState(false);
   const [sessionExpiresAt, setSessionExpiresAt] = useState<number | null>(null);
-  const [activeTab, setActiveTab] = useState("overview");
+  const [activeTab, setActiveTab] = useState("summary");
   const [lastUpdated, setLastUpdated] = useState<Date | null>(null);
   const [error, setError] = useState<string | null>(null);
 
@@ -315,18 +203,37 @@ const AdminStats = () => {
     setPathFilter(pathDraft.trim());
   };
 
+  // Exports the table behind the open tab.
+  const exportCsv = () => {
+    if (!stats) return;
+    const tables: Record<string, Array<Array<string | number>>> = {
+      summary: [["Date", "Page views", "Visitors"], ...stats.timeline.map((p) => [p.date, p.page_views, p.unique_visitors])],
+      sources: [
+        ["Source", "Channel", "Visitors", "Views", "Entry page"],
+        ...stats.traffic.sources.map((s) => [s.source, s.channel, s.visitors, s.views, s.topLanding]),
+      ],
+      gitoryx: [["Link", "Clicks", "People"], ...stats.gitoryx.clicks.map((c) => [c.target, c.clicks, c.people])],
+      audience: [["Country", "Page views"], ...stats.countries.map((c) => [c.country, c.count])],
+    };
+    const csv = tables[activeTab]
+      .map((row) =>
+        row
+          // A leading =, +, - or @ would run as a formula in spreadsheets; sources and UTMs come from visitors.
+          .map((cell) => `"${String(cell).replace(/^([=+\-@])/, "'$1").split('"').join('""')}"`)
+          .join(","),
+      )
+      .join("\n");
+    const link = document.createElement("a");
+    const objectUrl = URL.createObjectURL(new Blob([csv], { type: "text/csv;charset=utf-8" }));
+    link.href = objectUrl;
+    link.download = `game4git-${activeTab}-${timeRange}.csv`;
+    link.click();
+    // Safari can cancel the download if the blob URL is revoked immediately.
+    window.setTimeout(() => URL.revokeObjectURL(objectUrl), 1000);
+  };
+
   const remainingMs = lockUntil ? Math.max(0, lockUntil - Date.now()) : 0;
   const isLocked = remainingMs > 0;
-
-  const dayLabels = (() => {
-    const locale = i18n.language || "en";
-    const formatter = new Intl.DateTimeFormat(locale, { weekday: "short", timeZone: "UTC" });
-    // Sunday=0 … Saturday=6 to match SQLite strftime('%w')
-    return Array.from({ length: 7 }, (_, dow) => {
-      const d = new Date(Date.UTC(2024, 0, 7 + dow));
-      return formatter.format(d);
-    });
-  })();
 
   if (!isAuthenticated) {
     return (
@@ -397,9 +304,6 @@ const AdminStats = () => {
     );
   }
 
-  const maxReferrerCount = stats?.referrers[0]?.count || 1;
-  const maxUtmCount = stats?.utmSources[0]?.count || 1;
-
   const sessionTimeLeft = sessionExpiresAt ? Math.max(0, sessionExpiresAt - Date.now()) : 0;
   const sessionHours = Math.floor(sessionTimeLeft / (1000 * 60 * 60));
   const sessionMinutes = Math.floor((sessionTimeLeft % (1000 * 60 * 60)) / (1000 * 60));
@@ -458,7 +362,7 @@ const AdminStats = () => {
               )}
               {lastUpdated && (
                 <span className="hidden text-xs text-slate-500 sm:inline">
-                  {lastUpdated.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })}
+                  {t("adminStats.lastUpdated")} {lastUpdated.toLocaleTimeString(i18n.language, { hour: "2-digit", minute: "2-digit" })}
                 </span>
               )}
               <Button
@@ -553,266 +457,36 @@ const AdminStats = () => {
 
         {stats && (
           <>
-            <div className="mb-6 grid gap-3 md:grid-cols-2 lg:grid-cols-4">
-              <StatCard
-                title={t("adminStats.uniqueVisitors")}
-                value={formatNumber(stats.overview.uniqueVisitors)}
-                icon={Users}
-                trend={formatDelta(stats.changes.uniqueVisitors)}
-              />
-              <StatCard
-                title={t("adminStats.pageViews")}
-                value={formatNumber(stats.overview.pageViews)}
-                icon={MousePointer}
-                trend={formatDelta(stats.changes.pageViews)}
-              />
-              <StatCard
-                title={t("adminStats.sessions")}
-                value={formatNumber(stats.overview.sessions)}
-                icon={Globe}
-                trend={formatDelta(stats.changes.sessions)}
-              />
-              <StatCard
-                title={t("adminStats.activeNow")}
-                value={formatNumber(stats.overview.activeNow)}
-                icon={Activity}
-                description={t("adminStats.last5min")}
-              />
-            </div>
-
-            <Card className="mb-6 border-slate-200 bg-white shadow-none">
-              <CardHeader className="pb-2">
-                <CardTitle className="text-base text-slate-950">Traffic overview</CardTitle>
-                <CardDescription>
-                  {compare
-                    ? t("adminStats.comparePeriod")
-                    : t("adminStats.pageViewsSeries")}
-                </CardDescription>
-              </CardHeader>
-              <CardContent>
-                <DualTimelineChart
-                  data={stats.timeline}
-                  comparison={compare ? stats.comparison?.timeline : undefined}
-                  pageViewsLabel={t("adminStats.pageViewsSeries")}
-                  visitorsLabel={t("adminStats.visitorsSeries")}
-                  emptyLabel={t("adminStats.noData")}
-                />
-              </CardContent>
-            </Card>
-
             <Tabs value={activeTab} onValueChange={setActiveTab} className="w-full">
               <div className="mb-4 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-                <TabsList className="h-10 bg-slate-100 p-1">
-                  <TabsTrigger value="overview">Overview</TabsTrigger>
-                  <TabsTrigger value="pages">Pages</TabsTrigger>
-                  <TabsTrigger value="audience">Audience</TabsTrigger>
-                  <TabsTrigger value="acquisition">Acquisition</TabsTrigger>
+                <TabsList className="h-auto w-full justify-start overflow-x-auto bg-slate-100 p-1 sm:w-auto">
+                  <TabsTrigger value="summary">{t("adminStats.tabSummary")}</TabsTrigger>
+                  <TabsTrigger value="sources">{t("adminStats.tabSources")}</TabsTrigger>
+                  <TabsTrigger value="gitoryx">{t("adminStats.tabGitoryx")}</TabsTrigger>
+                  <TabsTrigger value="audience">{t("adminStats.tabAudience")}</TabsTrigger>
                 </TabsList>
-                <Button
-                  variant="outline"
-                  size="sm"
-                  className="w-fit border-slate-200 bg-white"
-                  onClick={() => {
-                    const rows =
-                      activeTab === "pages"
-                        ? [["Path", "Views", "Visitors"], ...stats.paths.map((p) => [p.path, p.views, p.visitors])]
-                        : [
-                            ["Date", "Page views", "Visitors"],
-                            ...stats.timeline.map((p) => [p.date, p.page_views, p.unique_visitors]),
-                          ];
-                    const csv = rows
-                      .map((row) => row.map((cell) => `"${String(cell).split('"').join('""')}"`).join(","))
-                      .join("\n");
-                    const link = document.createElement("a");
-                    const objectUrl = URL.createObjectURL(new Blob([csv], { type: "text/csv;charset=utf-8" }));
-                    link.href = objectUrl;
-                    link.download = `game4git-${activeTab}-${timeRange}.csv`;
-                    link.click();
-                    // Safari can cancel the download if the blob URL is revoked immediately.
-                    window.setTimeout(() => URL.revokeObjectURL(objectUrl), 1000);
-                  }}
-                >
+                <Button variant="outline" size="sm" className="w-fit border-slate-200 bg-white" onClick={exportCsv}>
                   <Download className="mr-2 h-4 w-4" />
-                  Export CSV
+                  {t("adminStats.exportCsv")}
                 </Button>
               </div>
 
-              <TabsContent value="overview" className="mt-0 space-y-6">
-                <div className="grid gap-6 lg:grid-cols-2">
-                  <Card className="border-slate-200 bg-white shadow-none">
-                    <CardHeader>
-                      <CardTitle className="text-base text-slate-950">{t("adminStats.topPaths")}</CardTitle>
-                      <CardDescription>{t("adminStats.topPathsDesc")}</CardDescription>
-                    </CardHeader>
-                    <CardContent>
-                      <TopPagesTable
-                        pages={stats.paths.slice(0, 8)}
-                        totalViews={stats.overview.pageViews}
-                        emptyLabel={t("adminStats.noData")}
-                        pathLabel="Path"
-                        viewsLabel={t("adminStats.pageViews")}
-                        visitorsLabel={t("adminStats.uniqueVisitors")}
-                        shareLabel="%"
-                      />
-                    </CardContent>
-                  </Card>
-                  <Card className="border-slate-200 bg-white shadow-none">
-                    <CardHeader>
-                      <CardTitle className="text-base text-slate-950">{t("adminStats.referrers")}</CardTitle>
-                      <CardDescription>{t("adminStats.referrersDesc")}</CardDescription>
-                    </CardHeader>
-                    <CardContent>
-                      {stats.referrers.length ? (
-                        <RankedBars
-                          data={stats.referrers.slice(0, 8)}
-                          labelKey="referrer"
-                          valueKey="count"
-                          maxValue={maxReferrerCount}
-                        />
-                      ) : (
-                        <p className="py-8 text-center text-sm text-slate-500">{t("adminStats.noData")}</p>
-                      )}
-                    </CardContent>
-                  </Card>
-                </div>
-
-                <Card className="border-slate-200 bg-white shadow-none">
-                  <CardHeader>
-                    <CardTitle className="text-base text-slate-950">{t("adminStats.heatmap")}</CardTitle>
-                  </CardHeader>
-                  <CardContent>
-                    <WeeklyHeatmap
-                      data={stats.heatmap || []}
-                      emptyLabel={t("adminStats.noData")}
-                      dayLabels={dayLabels}
-                    />
-                  </CardContent>
-                </Card>
+              <TabsContent value="summary" className="mt-0">
+                <SummaryTab stats={stats} compare={compare} />
               </TabsContent>
-
-              <TabsContent value="pages" className="mt-0">
-                <Card className="border-slate-200 bg-white shadow-none">
-                  <CardHeader>
-                    <CardTitle className="text-base text-slate-950">{t("adminStats.topPaths")}</CardTitle>
-                    <CardDescription>{t("adminStats.topPathsDesc")}</CardDescription>
-                  </CardHeader>
-                  <CardContent>
-                    <TopPagesTable
-                      pages={stats.paths}
-                      totalViews={stats.overview.pageViews}
-                      emptyLabel={t("adminStats.noData")}
-                      pathLabel="Path"
-                      viewsLabel={t("adminStats.pageViews")}
-                      visitorsLabel={t("adminStats.uniqueVisitors")}
-                      shareLabel="%"
-                    />
-                  </CardContent>
-                </Card>
+              <TabsContent value="sources" className="mt-0">
+                <SourcesTab stats={stats} />
               </TabsContent>
-
-              <TabsContent value="audience" className="mt-0 space-y-6">
-                <Card className="border-slate-200 bg-white shadow-none">
-                  <CardHeader>
-                    <CardTitle className="text-base text-slate-950">{t("adminStats.map")}</CardTitle>
-                    <CardDescription>{t("adminStats.countriesDesc")}</CardDescription>
-                  </CardHeader>
-                  <CardContent>
-                    <CountryChoropleth
-                      countries={stats.countries}
-                      selected={countryFilter}
-                      onSelectCountry={setCountryFilter}
-                      emptyLabel={t("adminStats.noData")}
-                      unknownLabel={COUNTRY_NAMES.XX || "Unknown"}
-                      countryNames={COUNTRY_NAMES}
-                    />
-                  </CardContent>
-                </Card>
-
-                <div className="grid gap-6 md:grid-cols-3">
-                  <Card className="border-slate-200 bg-white shadow-none">
-                    <CardHeader>
-                      <CardTitle className="text-base text-slate-950">{t("adminStats.devices")}</CardTitle>
-                    </CardHeader>
-                    <CardContent>
-                      <BreakdownDonut
-                        data={stats.devices.map((d) => ({
-                          name: DEVICE_LABELS[d.device_type] || d.device_type,
-                          value: d.count,
-                        }))}
-                        emptyLabel={t("adminStats.noData")}
-                      />
-                    </CardContent>
-                  </Card>
-                  <Card className="border-slate-200 bg-white shadow-none">
-                    <CardHeader>
-                      <CardTitle className="text-base text-slate-950">{t("adminStats.browsers")}</CardTitle>
-                    </CardHeader>
-                    <CardContent>
-                      <BreakdownDonut
-                        data={stats.browsers.slice(0, 6).map((b) => ({
-                          name: b.browser,
-                          value: b.count,
-                        }))}
-                        emptyLabel={t("adminStats.noData")}
-                      />
-                    </CardContent>
-                  </Card>
-                  <Card className="border-slate-200 bg-white shadow-none">
-                    <CardHeader>
-                      <CardTitle className="text-base text-slate-950">{t("adminStats.operatingSystems")}</CardTitle>
-                    </CardHeader>
-                    <CardContent>
-                      <BreakdownDonut
-                        data={stats.os.slice(0, 6).map((o) => ({
-                          name: o.os,
-                          value: o.count,
-                        }))}
-                        emptyLabel={t("adminStats.noData")}
-                      />
-                    </CardContent>
-                  </Card>
-                </div>
+              <TabsContent value="gitoryx" className="mt-0">
+                <GitoryxTab stats={stats} />
               </TabsContent>
-
-              <TabsContent value="acquisition" className="mt-0">
-                <div className="grid gap-6 md:grid-cols-2">
-                  <Card className="border-slate-200 bg-white shadow-none">
-                    <CardHeader>
-                      <CardTitle className="text-base text-slate-950">{t("adminStats.referrers")}</CardTitle>
-                      <CardDescription>{t("adminStats.referrersDesc")}</CardDescription>
-                    </CardHeader>
-                    <CardContent>
-                      {stats.referrers.length ? (
-                        <RankedBars
-                          data={stats.referrers}
-                          labelKey="referrer"
-                          valueKey="count"
-                          maxValue={maxReferrerCount}
-                        />
-                      ) : (
-                        <p className="py-8 text-center text-sm text-slate-500">{t("adminStats.noData")}</p>
-                      )}
-                    </CardContent>
-                  </Card>
-                  <Card className="border-slate-200 bg-white shadow-none">
-                    <CardHeader>
-                      <CardTitle className="text-base text-slate-950">{t("adminStats.utmSources")}</CardTitle>
-                      <CardDescription>{t("adminStats.utmSourcesDesc")}</CardDescription>
-                    </CardHeader>
-                    <CardContent>
-                      {stats.utmSources.length ? (
-                        <RankedBars
-                          data={stats.utmSources}
-                          labelKey="utm_source"
-                          valueKey="count"
-                          maxValue={maxUtmCount}
-                        />
-                      ) : (
-                        <p className="py-8 text-center text-sm text-slate-500">{t("adminStats.noData")}</p>
-                      )}
-                    </CardContent>
-                  </Card>
-                </div>
+              <TabsContent value="audience" className="mt-0">
+                <AudienceTab
+                  stats={stats}
+                  countryFilter={countryFilter}
+                  onSelectCountry={setCountryFilter}
+                  countryNames={COUNTRY_NAMES}
+                />
               </TabsContent>
             </Tabs>
 
