@@ -460,14 +460,41 @@ const buildHomeMarkup = (locale) => {
     { key: 'valgrindMemoryLeaks', path: '/valgrind-memory-leaks' },
   ];
 
+  // The hero mirrors the one in src/pages/Landing.tsx, same classes and text. Its
+  // paragraph is the LCP element: if React's version is larger than the prerendered
+  // one, LCP is only reached after all the JavaScript has run.
+  const text = (key) => escapeHtml(t(locale, key));
+  const link = (pathname, label) =>
+    `<a href="${escapeHtml(getLocalizedPath(pathname, locale))}" class="underline hover:text-primary">${label}</a>`;
+  const practice = link('/git-practice-game', text('home.guides.gitPractice.title'));
+  const gitoryx = link('/gitoryx', escapeHtml(t(locale, 'home.seoIntroGitoryx', 'Gitoryx')));
+  const branches = link('/git-branch-practice', text('landingPages.gitBranchPractice.eyebrow'));
+  const conflicts = link('/git-merge-conflicts', text('landingPages.gitMergeConflicts.eyebrow'));
+  const leaks = link('/valgrind-memory-leaks', text('landingPages.valgrindMemoryLeaks.eyebrow'));
+  const and = text('home.seoIntroAnd');
+
   return `
-      <main class="container min-h-screen px-4 sm:px-6 lg:px-8 py-8">
-        <header class="mx-auto max-w-3xl text-center">
-          <p class="text-sm text-muted-foreground">Game4Git</p>
-          <h1 class="text-3xl sm:text-4xl font-bold tracking-tight">${escapeHtml(t(locale, 'general.title'))}</h1>
-          <p class="mt-3 text-sm sm:text-base text-muted-foreground">${escapeHtml(t(locale, 'home.seoIntroShort'))}</p>
-          <a class="mt-5 inline-flex min-h-11 items-center rounded-lg border border-orange-brand bg-background px-4 text-sm font-semibold text-orange-brand-accessible dark:border-orange-400 dark:text-orange-300" href="${escapeHtml(gitoryxPath)}">${escapeHtml(t(locale, 'home.gitoryxCta'))}</a>
-        </header>
+      <main>
+        <section class="bg-surface-warm dark:bg-muted/20 border-b border-border/60">
+          <div class="container max-w-full px-4 sm:px-6 lg:px-8 py-12 md:py-20">
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-8 md:gap-12 items-center max-w-6xl mx-auto">
+              <div>
+                <div class="inline-flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-widest text-orange-brand-accessible mb-4" aria-hidden="true">
+                  <span class="w-1.5 h-1.5 rounded-full bg-orange-brand"></span>${text('home.eyebrow')}
+                </div>
+                <h1 class="text-3xl sm:text-4xl md:text-5xl font-extrabold tracking-tight leading-tight mb-4">${text('general.title')}</h1>
+                <section class="max-w-lg mb-6">
+                  <p class="text-sm text-muted-foreground leading-relaxed sm:hidden">${text('home.seoIntroMobile')} ${link('/playground', text('nav.playground'))} · ${practice} · ${gitoryx} · ${branches} · ${conflicts}.</p>
+                  <p class="hidden sm:block text-sm text-muted-foreground leading-relaxed">${text('home.seoIntroShort')} ${practice} ${and} ${branches}, ${conflicts}, ${gitoryx}, ${leaks}. ${link('/gdb', 'GDB')} ${and} ${link('/valgrind', 'Valgrind')} ${text('home.seoIntroTailShort')}</p>
+                </section>
+                <div class="flex flex-wrap items-center gap-2">
+                  <a class="inline-flex min-h-11 items-center rounded-lg border border-orange-brand bg-background px-4 text-sm font-semibold text-orange-brand-accessible dark:border-orange-400 dark:text-orange-300" href="${escapeHtml(gitoryxPath)}">${text('home.gitoryxCta')}</a>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+        <div class="container px-4 sm:px-6 lg:px-8 py-8">
         <section class="mx-auto max-w-3xl mt-8 rounded-xl border bg-card p-6">
           <h2 class="text-xl font-semibold">${escapeHtml(t(locale, 'welcome.title'))}</h2>
           <p class="mt-2 text-sm text-muted-foreground">${escapeHtml(t(locale, 'welcome.introShortImproved'))}</p>
@@ -506,6 +533,7 @@ const buildHomeMarkup = (locale) => {
               .join('')}
           </dl>
         </section>
+        </div>
       </main>`;
 };
 
