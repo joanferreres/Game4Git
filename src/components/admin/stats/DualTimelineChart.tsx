@@ -9,6 +9,7 @@ import {
   XAxis,
   YAxis,
 } from "recharts";
+import { formatBucket } from "@/lib/formatBucket";
 
 export type TimelinePoint = {
   date: string;
@@ -24,6 +25,7 @@ type DualTimelineChartProps = {
   previousPageViewsLabel?: string;
   previousVisitorsLabel?: string;
   emptyLabel: string;
+  locale: string;
 };
 
 const ACCENT = "#f05133";
@@ -126,6 +128,7 @@ export function DualTimelineChart({
   previousPageViewsLabel = `${pageViewsLabel} (prev)`,
   previousVisitorsLabel = `${visitorsLabel} (prev)`,
   emptyLabel,
+  locale,
 }: DualTimelineChartProps) {
   const chartData = mergeSeries(data, comparison);
   const showComparison = Boolean(comparison?.length);
@@ -145,6 +148,7 @@ export function DualTimelineChart({
           <CartesianGrid stroke="#e2e8f0" strokeDasharray="3 3" vertical={false} />
           <XAxis
             dataKey="label"
+            tickFormatter={(value: string) => formatBucket(value, locale)}
             tick={{ fill: "#64748b", fontSize: 11 }}
             tickLine={false}
             axisLine={{ stroke: "#e2e8f0" }}
@@ -157,6 +161,7 @@ export function DualTimelineChart({
             width={40}
           />
           <Tooltip
+            labelFormatter={(value: string) => formatBucket(value, locale)}
             contentStyle={{
               background: "#fff",
               border: "1px solid #e2e8f0",

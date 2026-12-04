@@ -4,6 +4,12 @@
   "promoCode": "GAME4GIT",
   "practiceRepo": "https://github.com/octocat/Hello-World.git",
   "terminalCommand": "gitoryx .",
+  "hero": {
+    "fallback": "/guides/gitoryx/commit-graph-light.png",
+    "mobile": "/guides/gitoryx/commit-graph-light-xs.webp",
+    "srcSet": "/guides/gitoryx/commit-graph-light-xs.webp 640w, /guides/gitoryx/commit-graph-light-sm.webp 800w, /guides/gitoryx/commit-graph-light.webp 1241w, /guides/gitoryx/commit-graph-light-2x.webp 2482w",
+    "sizes": "(min-width: 1280px) 515px, (min-width: 1024px) calc(50vw - 5.8125rem), (min-width: 768px) calc(50vw - 4.8125rem), (min-width: 640px) calc(100vw - 7.125rem), calc(100vw - 4.625rem)"
+  },
   "steps": ["install", "clone", "inspect", "branch", "commit"],
   "commands": [
     { "cli": "git commit", "key": "commit" },

@@ -16,13 +16,16 @@ assert.match(worker, /heatmap/);
 assert.match(worker, /verification/);
 assert.match(worker, /strftime\('\%Y-\%m-\%dT\%H|\%Y-\%m-%dT\%H|hour/);
 
-// Task 6: dashboard UI contracts
-assert.match(dashboard, /includeUnverified|Solo verificadas|verifiedOnly/);
-assert.match(dashboard, /heatmap|Heatmap|CountryMap|recharts|AreaChart|LineChart|ComposedChart/);
-
-assert.match(dashboard, /Traffic overview/);
-assert.match(dashboard, /Export CSV/);
-assert.match(dashboard, /TabsTrigger value="audience"/);
-assert.match(dashboard, /TabsTrigger value="acquisition"/);
+// Dashboard UI contracts: the page holds the shell, one component per tab.
+const tab = (name) => fs.readFileSync(new URL(`../src/components/admin/stats/${name}.tsx`, import.meta.url), 'utf8');
+assert.match(dashboard, /includeUnverified|verifiedOnly/);
+assert.match(dashboard, /adminStats\.exportCsv/);
+for (const value of ['summary', 'sources', 'gitoryx', 'audience']) {
+  assert.match(dashboard, new RegExp(`TabsTrigger value="${value}"`));
+}
+assert.match(tab('SummaryTab'), /DualTimelineChart/);
+assert.match(tab('AudienceTab'), /WeeklyHeatmap/);
+assert.match(tab('SourcesTab'), /traffic/);
+assert.match(tab('GitoryxTab'), /clicksAvailable/);
 
 console.log('Admin stats data contract passed');

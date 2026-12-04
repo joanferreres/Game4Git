@@ -1,4 +1,5 @@
 import { useEffect, useSyncExternalStore } from "react";
+import { gitoryxLinkTracking } from "@/lib/analyticsClient";
 import { Link, useLocation } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import { Button } from "@/components/ui/button";
@@ -67,11 +68,11 @@ export default function GitoryxLearning() {
             <picture className="block overflow-hidden rounded-xl border border-border bg-card shadow-sm">
               <source
                 type="image/webp"
-                srcSet="/guides/gitoryx/commit-graph-light-sm.webp 800w, /guides/gitoryx/commit-graph-light.webp 1241w, /guides/gitoryx/commit-graph-light-2x.webp 2482w"
-                sizes="(min-width: 1200px) 630px, (min-width: 768px) 54vw, calc(100vw - 2rem)"
+                srcSet={guide.hero.srcSet}
+                sizes={guide.hero.sizes}
               />
               <img
-                src="/guides/gitoryx/commit-graph-light.png"
+                src={guide.hero.fallback}
                 alt={t("gitoryx.start.screenshotAlt")}
                 className="block aspect-[1241/789] h-auto w-full"
                 width={1241}
@@ -117,7 +118,7 @@ export default function GitoryxLearning() {
             ))}
           </dl>
           <div className="mt-5 flex flex-wrap gap-x-5 gap-y-3">
-            <a href="https://www.gitoryx.com/tutorials" className="inline-flex min-h-11 items-center text-sm font-medium underline underline-offset-4">
+            <a href="https://www.gitoryx.com/tutorials" {...gitoryxLinkTracking("tutorials")} className="inline-flex min-h-11 items-center text-sm font-medium underline underline-offset-4">
               {t("gitoryx.start.officialTutorials")}
             </a>
             <Link to={localizePath("/playground")} className="inline-flex min-h-11 items-center text-sm font-medium underline underline-offset-4">

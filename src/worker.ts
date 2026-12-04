@@ -1,4 +1,6 @@
 import { getCanonicalRedirectUrl } from "./edge-routing.js";
+import { insertClick, queryGitoryx, queryTrafficSources } from "./analytics-server/queries";
+import { parseClick } from "./lib/analyticsClicks";
 
 type AssetBinding = {
   fetch(request: Request): Response | Promise<Response>;
@@ -147,7 +149,7 @@ function isAdminPath(pathname: string): boolean {
 }
 
 function isAnalyticsApiPath(pathname: string): boolean {
-  return pathname.startsWith("/api/admin/") || pathname === "/api/analytics/track";
+  return pathname.startsWith("/api/admin/") || pathname === "/api/analytics/track" || pathname === "/api/analytics/click";
 }
 
 async function verifyTurnstileToken(opts: {
@@ -902,7 +904,19 @@ async function handleAdminStats(
       );
     }
 
-    const results = await Promise.all(queryPromises);
+    const scope = {
+      startTime,
+      previousStartTime,
+      now,
+      includeUnverified,
+      path: pathFilter,
+      country: countryFilter,
+    };
+    const [results, traffic, gitoryx] = await Promise.all([
+      Promise.all(queryPromises),
+      queryTrafficSources(env.ANALYTICS_DB, scope),
+      queryGitoryx(env.ANALYTICS_DB, scope),
+    ]);
     const overview = results[0] as {
       unique_visitors: number;
       page_views: number;
@@ -991,6 +1005,8 @@ async function handleAdminStats(
         },
         heatmap: heatmap.results || [],
         comparison: comparisonPayload,
+        traffic,
+        gitoryx,
       }),
       { status: 200, headers: { "Content-Type": "application/json", "Cache-Control": "no-store" } }
     );
@@ -1104,6 +1120,25 @@ function notFoundResponse(response: Response): Response {
   return new Response(response.body, { status: 404, headers });
 }
 
+async function handleAnalyticsClick(request: Request, env: Env): Promise<Response> {
+  if (request.headers.get("Origin") !== new URL(request.url).origin) {
+    return new Response(null, { status: 403 });
+  }
+
+  const click = parseClick(await request.json().catch(() => null));
+  if (!click) {
+    return new Response(null, { status: 400 });
+  }
+
+  const visitorId = await getOrCreateVisitorId(request, env.ANALYTICS_DB);
+  const sessionId = getSessionId(request);
+  await insertClick(env.ANALYTICS_DB, { visitorId, sessionId, ...click });
+
+  const response = new Response(null, { status: 204 });
+  setAnalyticsCookies(response, visitorId, sessionId);
+  return response;
+}
+
 export default {
   async fetch(request: Request, env: Env, context: { waitUntil(promise: Promise<unknown>): void }) {
     const url = new URL(request.url);
@@ -1125,6 +1160,9 @@ export default {
       }
       if (pathname === "/api/analytics/track" && request.method === "POST") {
         return handleAnalyticsTrack(request, env);
+      }
+      if (pathname === "/api/analytics/click" && request.method === "POST") {
+        return handleAnalyticsClick(request, env);
       }
 
       return new Response(JSON.stringify({ error: "Not found" }), {

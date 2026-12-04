@@ -14,6 +14,8 @@
     "preview": "npx vite preview",
     "test:build": "node test-build.js",
     "test:perf-config": "node scripts/perf-config-check.mjs",
+    "test:admin": "node scripts/admin-insights.test.mjs && node scripts/admin-stats-data.test.mjs && node scripts/analytics-contract.test.mjs",
+    "test:pageview": "node scripts/deferred-pageview.test.mjs",
     "test:gsc-report": "node scripts/gsc-report.test.mjs",
     "test:edge-routing": "node scripts/edge-routing.test.mjs",
     "test:webmcp": "node scripts/webmcp.test.mjs",

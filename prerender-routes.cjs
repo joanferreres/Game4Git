@@ -5,6 +5,7 @@ const path = require('path');
 const { pathToFileURL } = require('node:url');
 const Beasties = require('beasties');
 const { SITE_URL } = require('./src/config/site.cjs');
+const { hero: gitoryxHero } = require('./src/lib/gitoryxGuide.json');
 
 
 const DIST_DIR = path.join(__dirname, 'dist');
@@ -752,11 +753,11 @@ const addCriticalPreloads = (template, routeKey) => {
   if (routeKey === 'gitoryx') {
     // Match the responsive sources used by the guide's hero picture.
     parts.push(
-      `\n    <link rel="preload" href="/guides/gitoryx/commit-graph-light-sm.webp" as="image" type="image/webp" imagesrcset="/guides/gitoryx/commit-graph-light-sm.webp 800w, /guides/gitoryx/commit-graph-light.webp 1241w, /guides/gitoryx/commit-graph-light-2x.webp 2482w" imagesizes="(min-width: 1200px) 630px, (min-width: 768px) 54vw, calc(100vw - 2rem)" fetchpriority="high">`
+      `\n    <link rel="preload" href="${gitoryxHero.mobile}" as="image" type="image/webp" imagesrcset="${gitoryxHero.srcSet}" imagesizes="${gitoryxHero.sizes}" fetchpriority="high">`
     );
   }
   if (routeKey === 'home' || routeKey === 'gitoryx') {
-    for (const weight of [400, 700]) {
+    for (const weight of routeKey === 'home' ? [700] : [400, 700]) {
       const font = MANIFEST?.[`node_modules/@fontsource/dm-sans/files/dm-sans-latin-${weight}-normal.woff2`];
       if (font?.file) {
         parts.push(`\n    <link rel="preload" href="/${font.file}" as="font" type="font/woff2" crossorigin>`);
@@ -841,6 +842,15 @@ const writeNotFoundPage = (locale) => {
   fs.writeFileSync(path.join(DIST_DIR, getLocalizedPath('/', locale), '404.html'), html);
 };
 
+const inlineHomeHeroFont = (html) => {
+  const font = fs.readFileSync(require.resolve('@fontsource/dm-sans/files/dm-sans-latin-400-normal.woff2'));
+  // Keep the hero paragraph at its final size without a separate font request.
+  return html.replace(
+    '</head>',
+    `<style>@font-face{font-family:"DM Sans";font-style:normal;font-weight:400;font-display:block;src:url(data:font/woff2;base64,${font.toString('base64')}) format("woff2");unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}</style></head>`
+  );
+};
+
 const writeHtmlFile = (relativePath, html) => {
   const normalizedPath = relativePath.replace(/^\/+/, '');
   const targetFile = relativePath === '/' ? INDEX_FILE : path.join(DIST_DIR, normalizedPath, 'index.html');
@@ -920,8 +930,9 @@ const prerender = async () => {
         const outputPath = getLocalizedPath(route.path, locale);
         if (getPrerenderedPath(outputPath)) {
           const page = await render(outputPath);
-          // Keep these pages fully styled from first paint, including below the fold.
-          writeHtmlFile(outputPath, injectReactIntoTemplate(template, route, locale, page));
+          const html = injectReactIntoTemplate(template, route, locale, page);
+          const styled = await inlineCriticalCss(beasties, html);
+          writeHtmlFile(outputPath, route.key === 'home' ? inlineHomeHeroFont(styled) : styled);
         } else {
           const html = injectRouteIntoTemplate(template, route, locale);
           writeHtmlFile(outputPath, await inlineCriticalCss(beasties, html));
