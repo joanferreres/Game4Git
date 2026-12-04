@@ -931,8 +931,11 @@ const prerender = async () => {
         if (getPrerenderedPath(outputPath)) {
           const page = await render(outputPath);
           const html = injectReactIntoTemplate(template, route, locale, page);
-          const styled = await inlineCriticalCss(beasties, html);
-          writeHtmlFile(outputPath, route.key === 'home' ? inlineHomeHeroFont(styled) : styled);
+          // The homepage needs its final responsive layout before the first paint.
+          const styled = route.key === 'home'
+            ? inlineHomeHeroFont(html)
+            : await inlineCriticalCss(beasties, html);
+          writeHtmlFile(outputPath, styled);
         } else {
           const html = injectRouteIntoTemplate(template, route, locale);
           writeHtmlFile(outputPath, await inlineCriticalCss(beasties, html));
