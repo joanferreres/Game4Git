@@ -17,20 +17,31 @@ import {
   SUPPORTED_LOCALES,
 } from "@/lib/localizedRoutes";
 
-// Lazy load pages to reduce initial bundle size
-const Index = lazy(() => import("./pages/Index"));
+const prerenderedPages = {
+  "/": () => import("./pages/Landing"),
+  "/gitoryx": () => import("./pages/GitoryxLearning"),
+  "/git-practice-game": () => import("./pages/GitPracticeGame"),
+  "/git-branch-practice": () => import("./pages/GitBranchPractice"),
+  "/git-merge-conflicts": () => import("./pages/GitMergeConflicts"),
+  "/git-remote-workflow": () => import("./pages/GitRemoteWorkflow"),
+  "/git-reset-guide": () => import("./pages/GitResetGuide"),
+  "/valgrind-memory-leaks": () => import("./pages/ValgrindMemoryLeaks"),
+};
+
+type PrerenderedPath = keyof typeof prerenderedPages;
+
+const localizedPageDefinitions = [
+  ...(Object.keys(prerenderedPages) as PrerenderedPath[]).map((path) => ({
+    path,
+    component: lazy(prerenderedPages[path]),
+  })),
+  { path: "/playground", component: lazy(() => import("./pages/Index")) },
+  { path: "/gdb", component: lazy(() => import("./pages/GdbLearning")) },
+  { path: "/valgrind", component: lazy(() => import("./pages/ValgrindLearning")) },
+];
+
 const NotFound = lazy(() => import("./pages/NotFound"));
-const GdbLearning = lazy(() => import("./pages/GdbLearning"));
-const ValgrindLearning = lazy(() => import("./pages/ValgrindLearning"));
-const GitoryxLearning = lazy(loadGitoryx);
-const GitPracticeGame = lazy(() => import("./pages/GitPracticeGame"));
-const GitBranchPractice = lazy(() => import("./pages/GitBranchPractice"));
-const GitMergeConflicts = lazy(() => import("./pages/GitMergeConflicts"));
-const GitRemoteWorkflow = lazy(() => import("./pages/GitRemoteWorkflow"));
-const GitResetGuide = lazy(() => import("./pages/GitResetGuide"));
-const ValgrindMemoryLeaks = lazy(() => import("./pages/ValgrindMemoryLeaks"));
 const AdminStats = lazy(() => import("./pages/AdminStats"));
-const Landing = lazy(loadHome);
 
 // Loading fallback component
 const PageLoader = () => (
@@ -39,28 +50,18 @@ const PageLoader = () => (
   </div>
 );
 
-function loadHome() {
-  return import("./pages/Landing");
-}
-
-function loadGitoryx() {
-  return import("./pages/GitoryxLearning");
-}
-
-type PrerenderedPath = "/" | "/gitoryx";
-
 export function getPrerenderedPath(pathname: string): PrerenderedPath | undefined {
   const locale = getLocaleFromPathname(pathname);
   const withSlash = ensureTrailingSlash(pathname);
-  if (withSlash === getLocalizedPath("/", locale)) return "/";
-  if (withSlash === getLocalizedPath("/gitoryx", locale)) return "/gitoryx";
-  return undefined;
+  return (Object.keys(prerenderedPages) as PrerenderedPath[]).find(
+    (path) => getLocalizedPath(path, locale) === withSlash
+  );
 }
 
 export async function loadPrerenderedPage(pathname: string) {
   const path = getPrerenderedPath(pathname);
   if (!path) return;
-  const { default: component } = await (path === "/" ? loadHome() : loadGitoryx());
+  const { default: component } = await prerenderedPages[path]();
   return { path, component };
 }
 
@@ -142,20 +143,6 @@ const renderPage = (PageComponent: ComponentType) => (
     </Suspense>
   </LocaleSync>
 );
-
-const localizedPageDefinitions = [
-  { path: "/", component: Landing },
-  { path: "/playground", component: Index },
-  { path: "/gdb", component: GdbLearning },
-  { path: "/valgrind", component: ValgrindLearning },
-  { path: "/gitoryx", component: GitoryxLearning },
-  { path: "/git-practice-game", component: GitPracticeGame },
-  { path: "/git-branch-practice", component: GitBranchPractice },
-  { path: "/git-merge-conflicts", component: GitMergeConflicts },
-  { path: "/git-remote-workflow", component: GitRemoteWorkflow },
-  { path: "/git-reset-guide", component: GitResetGuide },
-  { path: "/valgrind-memory-leaks", component: ValgrindMemoryLeaks },
-];
 
 export const createRoutes = (initialPage?: { path: PrerenderedPath; component: ComponentType }) => [
   ...localizedPageDefinitions.flatMap(({ path, component }) =>

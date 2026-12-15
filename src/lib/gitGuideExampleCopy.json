@@ -1,0 +1,354 @@
+{
+  "en": {
+    "gitPracticeGame": {
+      "title": "Make your first Git commit",
+      "intro": "Run these commands in a terminal in a folder where you can create a practice repository. Git needs a name and email configured to make commits.",
+      "steps": [
+        {
+          "title": "Create a repository and add a file",
+          "body": "The short status shows ?? next to README.md because Git sees the file but is not tracking it yet."
+        },
+        {
+          "title": "Stage the file and commit it",
+          "body": "The staged diff previews the exact contents Git will save. The last command prints the commit you just created."
+        }
+      ]
+    },
+    "gitBranchPractice": {
+      "title": "Create and merge a Git branch",
+      "intro": "Use a fresh practice repository to see when branches split and what Git does when they rejoin.",
+      "steps": [
+        {
+          "title": "Create a starting commit on main",
+          "body": "Both branches will start from this commit."
+        },
+        {
+          "title": "Make a change on the feature branch",
+          "body": "git switch -c creates the branch and switches to it. The last line lists commits on your feature branch that main does not have."
+        },
+        {
+          "title": "Merge the feature into main",
+          "body": "Because main has no new commits, --ff-only moves it to the feature commit without adding a merge commit. The graph shows both names at the same commit."
+        }
+      ]
+    },
+    "gitMergeConflicts": {
+      "title": "Create and resolve a merge conflict",
+      "intro": "Use a practice repository to see what happens when two branches edit the same line of README.md.",
+      "steps": [
+        {
+          "title": "Change the same line on both branches",
+          "body": "Start with one greeting, then commit a different version on each branch."
+        },
+        {
+          "title": "Merge and inspect the conflict",
+          "body": "The merge stops here on purpose. In README.md, the markers show the version from main above the separator and the feature version below it."
+        },
+        {
+          "title": "Keep a combined greeting and finish the merge",
+          "body": "Replace the marked block, stage the resolved file and commit it. An empty status confirms no changes remain. The graph shows both histories joining."
+        }
+      ]
+    },
+    "gitRemoteWorkflow": {
+      "title": "Fetch a teammate’s commit and update your branch",
+      "intro": "This example creates a local Git remote and two working copies. Run it in a folder where you can create three repositories. It needs no hosting account.",
+      "steps": [
+        {
+          "title": "Create a remote and push main",
+          "body": "The bare repository acts as the shared remote. The -u option connects your local main to origin/main."
+        },
+        {
+          "title": "Make a commit from a second working copy",
+          "body": "This clone plays the role of a teammate. Its push reaches the shared remote, while the first copy stays where it was."
+        },
+        {
+          "title": "Inspect the remote commit before integrating it",
+          "body": "Fetch updates origin/main while the local branch stays put. Inspect the new commit, then fast-forward. If Git refuses, the branches have diverged and you need to inspect both histories."
+        }
+      ]
+    },
+    "gitResetGuide": {
+      "title": "Undo a Git commit and keep the change",
+      "intro": "Try these commands in a new practice repository. Use reset for a commit that stays local and revert for a commit that other people may already have.",
+      "steps": [
+        {
+          "title": "Make two commits",
+          "body": "The second commit gives you a change to undo while keeping the original README in history."
+        },
+        {
+          "title": "Undo the local commit with reset --soft",
+          "body": "Reset moves the branch back one commit and leaves the change staged. Review the diff, then save the same change with a different message."
+        },
+        {
+          "title": "Reverse the change with revert",
+          "body": "Revert adds a new commit that reverses the previous one. The earlier commit stays in the log and the README is back to its original contents."
+        }
+      ]
+    }
+  },
+  "es": {
+    "gitPracticeGame": {
+      "title": "Haz tu primer commit con Git",
+      "intro": "Ejecuta estos comandos en una carpeta donde puedas crear un repositorio de prueba. Configura tu nombre y correo en Git si aún no lo has hecho.",
+      "steps": [
+        {
+          "title": "Crea un repositorio y un archivo",
+          "body": "El estado abreviado muestra ?? junto a README.md porque Git ve el archivo y todavía no lo sigue."
+        },
+        {
+          "title": "Prepara el archivo y crea el commit",
+          "body": "La comparación de cambios preparados muestra lo que Git va a guardar. El último comando enseña el commit recién creado."
+        }
+      ]
+    },
+    "gitBranchPractice": {
+      "title": "Crea y fusiona una rama de Git",
+      "intro": "Usa un repositorio de prueba para ver cuándo se separan dos ramas y qué ocurre cuando vuelven a unirse.",
+      "steps": [
+        {
+          "title": "Crea el primer commit en main",
+          "body": "Las dos ramas partirán de este commit."
+        },
+        {
+          "title": "Haz un cambio en la rama de trabajo",
+          "body": "git switch -c crea la rama y cambia a ella. La última línea muestra los commits de la rama de trabajo que todavía no están en main."
+        },
+        {
+          "title": "Integra la rama en main",
+          "body": "Como main no tiene commits nuevos, --ff-only la adelanta hasta el commit de la otra rama. El gráfico muestra los dos nombres sobre el mismo commit."
+        }
+      ]
+    },
+    "gitMergeConflicts": {
+      "title": "Provoca y resuelve un conflicto de fusión",
+      "intro": "En este repositorio de prueba, las dos ramas cambian la misma línea del README.md.",
+      "steps": [
+        {
+          "title": "Cambia la misma línea en las dos ramas",
+          "body": "Parte de un saludo y guarda una versión distinta en cada rama."
+        },
+        {
+          "title": "Fusiona las ramas y revisa el conflicto",
+          "body": "La fusión se detiene a propósito. Los marcadores de README.md muestran el texto de main sobre el separador y el de la otra rama debajo."
+        },
+        {
+          "title": "Conserva ambos saludos y termina la fusión",
+          "body": "Sustituye el bloque marcado, prepara el archivo y crea el commit. El estado queda vacío y el gráfico muestra las dos historias unidas."
+        }
+      ]
+    },
+    "gitRemoteWorkflow": {
+      "title": "Trae el commit de un compañero y actualiza tu rama",
+      "intro": "El ejemplo crea un remoto local y dos copias de trabajo. Hazlo en una carpeta donde puedas crear tres repositorios. No necesitas una cuenta de alojamiento.",
+      "steps": [
+        {
+          "title": "Crea el remoto y publica main",
+          "body": "El repositorio bare hace de remoto compartido. La opción -u vincula tu main local con origin/main."
+        },
+        {
+          "title": "Haz un commit desde la segunda copia",
+          "body": "Este clon hace de compañero de equipo. Su push llega al remoto compartido y la primera copia se queda como estaba."
+        },
+        {
+          "title": "Revisa el nuevo commit antes de integrarlo",
+          "body": "Fetch actualiza origin/main. Revisa el commit y adelanta la rama local con --ff-only. Si Git rechaza la operación, revisa las dos historias porque han divergido."
+        }
+      ]
+    },
+    "gitResetGuide": {
+      "title": "Deshaz un commit de Git y conserva el cambio",
+      "intro": "Prueba estos comandos en un repositorio nuevo. Usa reset para un commit local y revert cuando otras personas ya puedan tener el commit.",
+      "steps": [
+        {
+          "title": "Crea dos commits",
+          "body": "El segundo introduce un cambio que puedes deshacer sin perder el README original del historial."
+        },
+        {
+          "title": "Deshaz el commit local con reset --soft",
+          "body": "Reset lleva la rama al commit anterior y deja el cambio preparado. Revísalo y vuelve a guardarlo con otro mensaje."
+        },
+        {
+          "title": "Revierte el cambio con revert",
+          "body": "Revert añade un commit que deshace el anterior. El historial conserva ambos y README.md vuelve a su contenido original."
+        }
+      ]
+    }
+  },
+  "ca": {
+    "gitPracticeGame": {
+      "title": "Fes el teu primer commit amb Git",
+      "intro": "Executa aquestes ordres en una carpeta on puguis crear un repositori de prova. Configura el nom i el correu a Git si encara no ho has fet.",
+      "steps": [
+        {
+          "title": "Crea un repositori i un fitxer",
+          "body": "L’estat abreujat mostra ?? al costat de README.md perquè Git veu el fitxer, però encara no el segueix."
+        },
+        {
+          "title": "Prepara el fitxer i fes el commit",
+          "body": "La comparació dels canvis preparats mostra què desarà Git. L’última ordre et mostra el commit acabat de crear."
+        }
+      ]
+    },
+    "gitBranchPractice": {
+      "title": "Crea i fusiona una branca de Git",
+      "intro": "Fes servir un repositori de prova per veure quan se separen dues branques i què passa quan es tornen a unir.",
+      "steps": [
+        {
+          "title": "Crea el primer commit a main",
+          "body": "Les dues branques partiran d’aquest commit."
+        },
+        {
+          "title": "Fes un canvi a la branca de treball",
+          "body": "git switch -c crea la branca i hi canvia. L’última ordre mostra els commits de la branca de treball que encara no són a main."
+        },
+        {
+          "title": "Integra la branca a main",
+          "body": "Com que main no té commits nous, --ff-only l’avança fins al commit de l’altra branca. El gràfic mostra tots dos noms al mateix commit."
+        }
+      ]
+    },
+    "gitMergeConflicts": {
+      "title": "Provoca i resol un conflicte de fusió",
+      "intro": "En aquest repositori de prova, les dues branques canvien la mateixa línia de README.md.",
+      "steps": [
+        {
+          "title": "Canvia la mateixa línia a les dues branques",
+          "body": "Parteix d’una salutació i desa’n una versió diferent a cada branca."
+        },
+        {
+          "title": "Fusiona les branques i revisa el conflicte",
+          "body": "La fusió s’atura expressament. Els marcadors de README.md mostren el text de main a sobre del separador i el de l’altra branca a sota."
+        },
+        {
+          "title": "Combina les salutacions i acaba la fusió",
+          "body": "Substitueix el bloc marcat, prepara el fitxer i fes el commit. L’estat queda buit i el gràfic mostra els dos historials units."
+        }
+      ]
+    },
+    "gitRemoteWorkflow": {
+      "title": "Descarrega el commit d’un company i actualitza la teva branca",
+      "intro": "L’exemple crea un remot local i dues còpies de treball. Fes-lo en una carpeta on puguis crear tres repositoris. No cal cap compte d’allotjament.",
+      "steps": [
+        {
+          "title": "Crea el remot i publica main",
+          "body": "El repositori bare fa de remot compartit. L’opció -u vincula la branca main local amb origin/main."
+        },
+        {
+          "title": "Fes un commit des de la segona còpia",
+          "body": "Aquest clon fa de company d’equip. El seu push arriba al remot compartit i la primera còpia es manté com estava."
+        },
+        {
+          "title": "Revisa el commit nou abans d’integrar-lo",
+          "body": "Fetch actualitza origin/main. Revisa el commit i avança la branca local amb --ff-only. Si Git ho rebutja, revisa tots dos historials perquè han divergit."
+        }
+      ]
+    },
+    "gitResetGuide": {
+      "title": "Desfés un commit de Git i conserva el canvi",
+      "intro": "Prova aquestes ordres en un repositori nou. Fes servir reset per a un commit local i revert si altres persones ja poden tenir el commit.",
+      "steps": [
+        {
+          "title": "Crea dos commits",
+          "body": "El segon introdueix un canvi que pots desfer sense perdre el README original de l’historial."
+        },
+        {
+          "title": "Desfés el commit local amb reset --soft",
+          "body": "Reset mou la branca al commit anterior i deixa el canvi preparat. Revisa’l i torna’l a desar amb un altre missatge."
+        },
+        {
+          "title": "Reverteix el canvi amb revert",
+          "body": "Revert afegeix un commit que desfà l’anterior. L’historial conserva tots dos commits i README.md recupera el contingut original."
+        }
+      ]
+    }
+  },
+  "fr": {
+    "gitPracticeGame": {
+      "title": "Faites votre premier commit avec Git",
+      "intro": "Exécutez ces commandes dans un dossier où vous pouvez créer un dépôt de test. Configurez votre nom et votre adresse e-mail dans Git si nécessaire.",
+      "steps": [
+        {
+          "title": "Créez un dépôt et un fichier",
+          "body": "Le statut abrégé affiche ?? devant README.md. Git voit le fichier, qui reste à ajouter au suivi."
+        },
+        {
+          "title": "Indexez le fichier et créez le commit",
+          "body": "Le diff de l’index montre ce que Git va enregistrer. La dernière commande affiche le commit que vous venez de créer."
+        }
+      ]
+    },
+    "gitBranchPractice": {
+      "title": "Créez et fusionnez une branche Git",
+      "intro": "Utilisez un dépôt de test pour observer quand deux branches se séparent et comment Git les réunit.",
+      "steps": [
+        {
+          "title": "Créez le premier commit sur main",
+          "body": "Les deux branches partiront de ce commit."
+        },
+        {
+          "title": "Modifiez le fichier sur la branche de travail",
+          "body": "git switch -c crée la branche et y bascule. La dernière commande liste les commits de cette branche qui manquent encore à main."
+        },
+        {
+          "title": "Fusionnez la branche dans main",
+          "body": "Comme main ne contient aucun nouveau commit, --ff-only la fait avancer jusqu’au commit de la branche de travail. Le graphe montre les deux noms sur le même commit."
+        }
+      ]
+    },
+    "gitMergeConflicts": {
+      "title": "Provoquez et résolvez un conflit de fusion",
+      "intro": "Dans ce dépôt de test, deux branches modifient la même ligne de README.md.",
+      "steps": [
+        {
+          "title": "Modifiez la même ligne sur les deux branches",
+          "body": "Partez d’un message de salutation et enregistrez une version différente sur chaque branche."
+        },
+        {
+          "title": "Lancez la fusion et examinez le conflit",
+          "body": "La fusion s’arrête comme prévu. Les marqueurs de README.md montrent la version de main au-dessus du séparateur et celle de l’autre branche en dessous."
+        },
+        {
+          "title": "Combinez les deux versions et terminez la fusion",
+          "body": "Remplacez le bloc marqué, indexez le fichier résolu et créez le commit. Le statut est vide et le graphe montre les deux historiques qui se rejoignent."
+        }
+      ]
+    },
+    "gitRemoteWorkflow": {
+      "title": "Récupérez le commit d’un collègue et mettez à jour votre branche",
+      "intro": "Cet exemple crée un distant local et deux copies de travail. Utilisez un dossier où vous pouvez créer trois dépôts. Aucun compte d’hébergement n’est nécessaire.",
+      "steps": [
+        {
+          "title": "Créez le distant et publiez main",
+          "body": "Le dépôt nu sert de distant partagé. L’option -u relie votre branche main locale à origin/main."
+        },
+        {
+          "title": "Faites un commit depuis la seconde copie",
+          "body": "Ce clone joue le rôle d’un collègue. Son push arrive dans le distant tandis que la première copie reste au commit précédent."
+        },
+        {
+          "title": "Examinez le commit distant avant de l’intégrer",
+          "body": "Fetch actualise origin/main. Examinez le commit, puis avancez la branche locale avec --ff-only. Si Git refuse, examinez les deux historiques, car ils ont divergé."
+        }
+      ]
+    },
+    "gitResetGuide": {
+      "title": "Annulez un commit Git en conservant la modification",
+      "intro": "Essayez ces commandes dans un dépôt de test. Utilisez reset pour un commit local et revert si d’autres personnes ont déjà pu récupérer le commit.",
+      "steps": [
+        {
+          "title": "Créez deux commits",
+          "body": "Le second ajoute une modification que vous pouvez annuler en gardant le README d’origine dans l’historique."
+        },
+        {
+          "title": "Annulez le commit local avec reset --soft",
+          "body": "Reset replace la branche au commit précédent et conserve le changement dans l’index. Examinez-le puis refaites le commit avec un autre message."
+        },
+        {
+          "title": "Inversez le changement avec revert",
+          "body": "Revert ajoute un nouveau commit qui annule le précédent. Les deux restent dans l’historique et README.md retrouve son contenu d’origine."
+        }
+      ]
+    }
+  }
+}

@@ -5,6 +5,8 @@ import {
   Sparkles,
   GitBranch,
   GitMerge,
+  Globe2,
+  Undo2,
   Terminal,
   Shield,
   Cpu,
@@ -77,6 +79,7 @@ const guideColorMap = {
 const Landing: React.FC = () => {
   const { t } = useTranslation();
   const localizePath = useLocalizedPath();
+  const firstChallenge = `${localizePath("/playground")}?exercise=feature-branch`;
   const rootRef = useRef<HTMLDivElement>(null);
   const isDesktop = useMediaQuery("(min-width: 768px)");
 
@@ -116,6 +119,24 @@ const Landing: React.FC = () => {
       icon: GitMerge,
       color: "amber" as const,
       command: "git merge",
+      difficulty: t("home.levelIntermediate", "Intermedio"),
+    },
+    {
+      href: localizePath("/git-remote-workflow"),
+      title: t("landingPages.gitRemoteWorkflow.eyebrow"),
+      description: t("home.guides.gitRemote.description"),
+      icon: Globe2,
+      color: "sky" as const,
+      command: "git fetch",
+      difficulty: t("home.levelIntermediate", "Intermedio"),
+    },
+    {
+      href: localizePath("/git-reset-guide"),
+      title: t("landingPages.gitResetGuide.eyebrow"),
+      description: t("home.guides.gitUndo.description"),
+      icon: Undo2,
+      color: "orange" as const,
+      command: "git revert",
       difficulty: t("home.levelIntermediate", "Intermedio"),
     },
     {
@@ -181,111 +202,13 @@ const Landing: React.FC = () => {
               <h1 className="text-3xl sm:text-4xl md:text-5xl font-extrabold tracking-tight leading-tight mb-4">
                 {t("general.title")}
               </h1>
-              <section
-                className="max-w-lg mb-6"
-                aria-label={t("home.seoIntroLabel", "App description")}
-              >
-                <p className="text-sm text-muted-foreground leading-relaxed sm:hidden">
-                  {t(
-                    "home.seoIntroMobile",
-                    "Play our free git game online — learn git by doing with visual commits and guided challenges."
-                  )}{" "}
-                  <Link
-                    to={localizePath("/playground")}
-                    className="underline hover:text-primary"
-                  >
-                    {t("nav.playground", "Playground")}
-                  </Link>
-                  {" · "}
-                  <Link
-                    to={localizePath("/git-practice-game")}
-                    className="underline hover:text-primary"
-                  >
-                    {t("home.guides.gitPractice.title", "Git Practice Game")}
-                  </Link>
-                  {" · "}
-                  <Link
-                    to={localizePath("/gitoryx")}
-                    className="underline hover:text-primary"
-                  >
-                    {t("home.seoIntroGitoryx", "Gitoryx")}
-                  </Link>
-                  {" · "}
-                  <Link
-                    to={localizePath("/git-branch-practice")}
-                    className="underline hover:text-primary"
-                  >
-                    {t("landingPages.gitBranchPractice.eyebrow", "Git branch practice")}
-                  </Link>
-                  {" · "}
-                  <Link
-                    to={localizePath("/git-merge-conflicts")}
-                    className="underline hover:text-primary"
-                  >
-                    {t("landingPages.gitMergeConflicts.eyebrow", "Merge conflicts")}
-                  </Link>
-                  .
-                </p>
-                <p className="hidden sm:block text-sm text-muted-foreground leading-relaxed">
-                  {t(
-                    "home.seoIntroShort",
-                    "Learn Git by doing. Visualize branches and merges while running real commands. Try guided challenges or switch to the terminal anytime."
-                  )}{" "}
-                  <Link
-                    to={localizePath("/git-practice-game")}
-                    className="underline hover:text-primary"
-                  >
-                    {t("home.guides.gitPractice.title", "Git Practice Game")}
-                  </Link>{" "}
-                  {t("home.seoIntroAnd", "and")}{" "}
-                  <Link
-                    to={localizePath("/git-branch-practice")}
-                    className="underline hover:text-primary"
-                  >
-                    {t("landingPages.gitBranchPractice.eyebrow", "Git branch practice")}
-                  </Link>
-                  {", "}
-                  <Link
-                    to={localizePath("/git-merge-conflicts")}
-                    className="underline hover:text-primary"
-                  >
-                    {t("landingPages.gitMergeConflicts.eyebrow", "Merge conflicts")}
-                  </Link>
-                  {", "}
-                  <Link
-                    to={localizePath("/gitoryx")}
-                    className="underline hover:text-primary"
-                  >
-                    {t("home.seoIntroGitoryx", "Gitoryx")}
-                  </Link>
-                  {", "}
-                  <Link
-                    to={localizePath("/valgrind-memory-leaks")}
-                    className="underline hover:text-primary"
-                  >
-                    {t("landingPages.valgrindMemoryLeaks.eyebrow", "Memory leaks")}
-                  </Link>
-                  .{" "}
-                  <Link
-                    to={localizePath("/gdb")}
-                    className="underline hover:text-primary"
-                  >
-                    GDB
-                  </Link>{" "}
-                  {t("home.seoIntroAnd", "and")}{" "}
-                  <Link
-                    to={localizePath("/valgrind")}
-                    className="underline hover:text-primary"
-                  >
-                    Valgrind
-                  </Link>{" "}
-                  {t("home.seoIntroTailShort", "basics included.")}
-                </p>
-              </section>
+              <p className="mb-6 max-w-lg text-sm leading-relaxed text-muted-foreground sm:text-base">
+                {t("home.firstChallenge.description")}
+              </p>
               <div className="flex flex-wrap items-center gap-2">
                 <Button asChild variant="brand" size="lg" className="px-4">
-                  <Link to={localizePath("/playground")}>
-                    {t("nav.playground", "Playground")}
+                  <Link to={firstChallenge}>
+                    {t("home.firstChallenge.cta")}
                     <ArrowRight aria-hidden />
                   </Link>
                 </Button>
@@ -302,7 +225,7 @@ const Landing: React.FC = () => {
               {/* Stats row */}
               <div className="hidden sm:flex gap-6 mt-6 pt-5 border-t border-border/60">
                 <div>
-                  <p className="text-lg font-bold tracking-tight text-foreground">7</p>
+                  <p className="text-lg font-bold tracking-tight text-foreground">{guides.length}</p>
                   <p className="text-[11px] text-muted-foreground">
                     {t("home.statGuides", "Guías interactivas")}
                   </p>

@@ -127,12 +127,6 @@ expect(
   "SeoLandingPage hero srcSet must include explicit mobile and desktop widths"
 );
 
-const prerender = read("prerender-routes.cjs");
-expect(
-  prerender.includes("960w") && prerender.includes("1200w"),
-  "prerendered hero markup must include responsive image widths"
-);
-
 expect(
   read("scripts/optimize-hero-images.mjs").includes("const MOBILE_WIDTH = 960"),
   "mobile hero generation must be wide enough for Lighthouse mobile DPR"

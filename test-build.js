@@ -47,6 +47,30 @@ const checks = {
   'Content Security Policy': /Content-Security-Policy/.test(htmlContent)
 };
 
+const guideExercises = {
+  'git-practice-game': 'feature-branch',
+  'git-branch-practice': 'feature-branch',
+  'git-merge-conflicts': 'merge-conflicts',
+  'git-remote-workflow': 'remote-workflow',
+  'git-reset-guide': 'undo-changes',
+};
+for (const locale of ['en', 'es', 'ca', 'fr']) {
+  const prefix = locale === 'en' ? '' : `/${locale}`;
+  const homepage = fs.readFileSync(path.join(__dirname, 'dist', prefix, 'index.html'), 'utf8');
+  checks[`First challenge on ${prefix || '/'}`] = homepage.includes(`href="${prefix}/playground/?exercise=feature-branch"`);
+  for (const [guide, exercise] of Object.entries(guideExercises)) {
+    const html = fs.readFileSync(path.join(__dirname, 'dist', prefix, guide, 'index.html'), 'utf8');
+    checks[`Prerendered exercise and commands on ${prefix}/${guide}/`] =
+      html.includes('data-prerendered') &&
+      html.includes('id="worked-example"') &&
+      html.includes('<pre') &&
+      html.includes(`href="${prefix}/playground/?exercise=${exercise}"`) &&
+      html.includes(`rel="canonical" href="https://game4git.com${prefix}/${guide}/"`) &&
+      html.includes('960w') &&
+      html.includes('1200w');
+  }
+}
+
 let allPassed = true;
 console.log('\n📋 HTML validation results:');
 for (const [check, passed] of Object.entries(checks)) {

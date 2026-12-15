@@ -1265,6 +1265,7 @@
   },
   "landingPages": {
     "common": {
+      "workedExample": "See the terminal example",
       "trustInstant": "Start in seconds — no install",
       "trustVisual": "Visual graph + terminal in sync",
       "trustFree": "Sandbox practice, zero setup cost",
@@ -1577,6 +1578,10 @@
     }
   },
   "home": {
+    "firstChallenge": {
+      "description": "Use Git in your browser. In your first challenge, create a branch, commit a change and merge it. The graph shows what each command does.",
+      "cta": "Start the branch challenge"
+    },
     "seoIntroShort": "Play a free git game in your browser. Visualize branches, solve interactive challenges, and practice real Git commands — no install.",
     "seoIntroAnd": "and",
     "seoIntroTailShort": "basics included.",
@@ -1608,6 +1613,12 @@
     "guidesDescription": "Pick a topic—commits, branches, visual Git with Gitoryx, merge conflicts, Valgrind, GDB, or memory leaks—and jump straight into the matching interactive guide.",
     "guidesPrimaryCta": "Explore guide",
     "guides": {
+      "gitRemote": {
+        "description": "Fetch changes from a remote, inspect them, then update your local branch."
+      },
+      "gitUndo": {
+        "description": "Undo a local commit with git reset or reverse a published commit with git revert."
+      },
       "gitPractice": {
         "title": "Git Practice Game",
         "description": "Train commit, branch and merge commands in a guided browser game — the fastest path from zero to confident Git."

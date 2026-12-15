@@ -1311,6 +1311,7 @@
   },
   "landingPages": {
     "common": {
+      "workedExample": "Ver el ejemplo de terminal",
       "trustInstant": "En segundos — sin instalación",
       "trustVisual": "Gráfico visual + terminal a la vez",
       "trustFree": "Sandbox de práctica, sin coste de arranque",
@@ -1619,6 +1620,10 @@
     }
   },
   "home": {
+    "firstChallenge": {
+      "description": "Practica Git en el navegador. En tu primer reto, crea una rama, guarda un commit y fusiónala. El gráfico muestra qué hace cada comando.",
+      "cta": "Empezar el reto de ramas"
+    },
     "seoIntroShort": "Juega a Git gratis en el navegador. Visualiza ramas, resuelve retos interactivos y practica comandos reales — sin instalación.",
     "seoIntroAnd": "y",
     "seoIntroTailShort": "conceptos básicos incluidos.",
@@ -1649,6 +1654,12 @@
     "guidesDescription": "Elige un tema—commits, ramas, Git visual con Gitoryx, conflictos de merge, Valgrind, GDB o fugas de memoria—y entra directo en la guía interactiva que toca.",
     "guidesPrimaryCta": "Ver guía",
     "guides": {
+      "gitRemote": {
+        "description": "Trae los cambios de un remoto, revísalos y actualiza tu rama local."
+      },
+      "gitUndo": {
+        "description": "Deshaz un commit local con git reset o revierte un commit publicado con git revert."
+      },
       "gitPractice": {
         "title": "Juego para Practicar Git",
         "description": "Entrena commit, branch y merge en un juego guiado en el navegador — el camino más rápido para dominar Git."

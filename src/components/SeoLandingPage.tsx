@@ -5,6 +5,8 @@ import { buttonVariants } from "@/lib/button-variants";
 import AppNav from "@/components/AppNav";
 import SiteFooter from "@/components/SiteFooter";
 import SeoHead from "@/components/SeoHead";
+import GitGuideExample from "@/components/GitGuideExample";
+import { hasGitGuideExample } from "@/lib/gitGuideExamples";
 import { useSeoLandingAnimations } from "@/hooks/useLandingAnimations";
 import { useLocalizedPath } from "@/lib/localizedRoutes";
 import { cn } from "@/lib/utils";
@@ -284,6 +286,8 @@ const SeoLandingPage = ({ pageKey }: SeoLandingPageProps) => {
   const faqs = asFaqArray(t(`landingPages.${pageKey}.faq`, { returnObjects: true }));
   const primaryHref = getPrimaryHref(config, localizePath);
   const secondaryHref = localizePath(config.secondaryPath);
+  const exampleKey = hasGitGuideExample(pageKey) ? pageKey : null;
+  const primaryLabel = t(`landingPages.${pageKey}.primaryCta`);
   const featuredSteps = steps.slice(0, 3);
   const rootRef = useRef<HTMLDivElement>(null);
   const [animationsReady, setAnimationsReady] = useState(false);
@@ -402,7 +406,7 @@ const SeoLandingPage = ({ pageKey }: SeoLandingPageProps) => {
           <section className="relative">
             <div className="pointer-events-none absolute -inset-x-6 -top-8 bottom-0 -z-10 rounded-[2.5rem] bg-gradient-to-b from-muted/30 to-transparent opacity-80 blur-2xl" />
             <div className="grid min-w-0 items-center gap-10 lg:grid-cols-[minmax(0,1.08fr)_minmax(0,0.92fr)] lg:gap-12">
-              <div className="order-2 flex min-w-0 flex-col lg:order-1" data-landing-hero-left>
+              <div className={cn("flex min-w-0 flex-col", !exampleKey && "order-2 lg:order-1")} data-landing-hero-left>
                 <div data-landing-hero-chunk className="flex flex-wrap items-center gap-2">
                   <Badge
                     variant="secondary"
@@ -449,18 +453,18 @@ const SeoLandingPage = ({ pageKey }: SeoLandingPageProps) => {
                       "h-12 rounded-full px-8 text-base font-semibold shadow-lg shadow-black/10 bg-orange-brand text-white hover:bg-orange-brand-hover"
                     )}
                   >
-                    {t(`landingPages.${pageKey}.primaryCta`)}
+                    {primaryLabel}
                     <ArrowRight className="ml-2 h-4 w-4" />
                   </Link>
-                  <Link
-                    to={secondaryHref}
-                    className={cn(
-                      buttonVariants({ variant: "outline", size: "lg" }),
-                      "h-12 rounded-full border-border/80 bg-background/90 px-7 text-base font-medium text-foreground backdrop-blur-sm hover:text-foreground"
-                    )}
-                  >
-                    {t(`landingPages.${pageKey}.secondaryCta`)}
-                  </Link>
+                  {exampleKey ? (
+                    <a href="#worked-example" className={cn(buttonVariants({ variant: "outline", size: "lg" }), "h-12 rounded-full px-7 text-base")}>
+                      {t("landingPages.common.workedExample")}
+                    </a>
+                  ) : (
+                    <Link to={secondaryHref} className={cn(buttonVariants({ variant: "outline", size: "lg" }), "h-12 rounded-full px-7 text-base")}>
+                      {t(`landingPages.${pageKey}.secondaryCta`)}
+                    </Link>
+                  )}
                 </div>
 
                 <div
@@ -484,7 +488,7 @@ const SeoLandingPage = ({ pageKey }: SeoLandingPageProps) => {
                 </div>
               </div>
 
-              <div className="relative order-1 min-w-0 lg:order-2 lg:pl-2" data-landing-hero-right>
+              <div className={cn("relative min-w-0 lg:pl-2", !exampleKey && "order-1 lg:order-2")} data-landing-hero-right>
                 <div
                   data-landing-hero-chunk
                   className="absolute -right-6 -top-6 hidden h-24 w-24 rounded-3xl bg-gradient-to-br from-primary/10 to-transparent blur-2xl md:block"
@@ -665,6 +669,8 @@ const SeoLandingPage = ({ pageKey }: SeoLandingPageProps) => {
           </section>
           ) : null}
 
+          {exampleKey && <GitGuideExample pageKey={exampleKey} exerciseHref={primaryHref} exerciseLabel={primaryLabel} />}
+
           {/* Timeline steps */}
           {steps.length > 0 ? (
           <section className="relative rounded-[2rem] border border-border/50 bg-gradient-to-b from-muted/40 via-muted/20 to-background p-6 shadow-inner sm:p-8 md:p-10 lg:p-12">
@@ -825,7 +831,7 @@ const SeoLandingPage = ({ pageKey }: SeoLandingPageProps) => {
                       "h-12 min-w-[200px] rounded-full border-0 bg-white px-8 text-base font-semibold text-foreground shadow-lg hover:bg-white/95"
                     )}
                   >
-                    {t(`landingPages.${pageKey}.primaryCta`)}
+                    {primaryLabel}
                     <ArrowRight className="ml-2 h-4 w-4" />
                   </Link>
                   <Link

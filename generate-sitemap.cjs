@@ -16,12 +16,6 @@ const OUTPUT_FILE = path.join(PUBLIC_DIR, 'sitemap.xml');
 const LOCALES = ['en', 'es', 'ca', 'fr'];
 const DEFAULT_LOCALE = 'en';
 
-// Fecha actual en formato ISO (YYYY-MM-DD)
-const getCurrentDate = () => {
-  const date = new Date();
-  return date.toISOString().split('T')[0];
-};
-
 const normalizePath = (pathname) => {
   if (!pathname || pathname === '/') {
     return '/';
@@ -65,12 +59,12 @@ const buildAlternates = (pathname) => {
 
 const detectRoutes = () => {
   const baseRoutes = [
-    { path: '/', priority: '1.0', changefreq: 'weekly' },
-    { path: '/git-practice-game', priority: '0.9', changefreq: 'weekly' },
-    { path: '/git-branch-practice', priority: '0.9', changefreq: 'weekly' },
-    { path: '/git-merge-conflicts', priority: '0.9', changefreq: 'weekly' },
-    { path: '/git-remote-workflow', priority: '0.85', changefreq: 'weekly' },
-    { path: '/git-reset-guide', priority: '0.85', changefreq: 'weekly' },
+    { path: '/', lastmod: '2026-12-15', priority: '1.0', changefreq: 'weekly' },
+    { path: '/git-practice-game', lastmod: '2026-12-15', priority: '0.9', changefreq: 'weekly' },
+    { path: '/git-branch-practice', lastmod: '2026-12-15', priority: '0.9', changefreq: 'weekly' },
+    { path: '/git-merge-conflicts', lastmod: '2026-12-15', priority: '0.9', changefreq: 'weekly' },
+    { path: '/git-remote-workflow', lastmod: '2026-12-15', priority: '0.85', changefreq: 'weekly' },
+    { path: '/git-reset-guide', lastmod: '2026-12-15', priority: '0.85', changefreq: 'weekly' },
     { path: '/gdb', priority: '0.8', changefreq: 'weekly' },
     { path: '/valgrind', priority: '0.8', changefreq: 'weekly' },
     { path: '/gitoryx', priority: '0.8', changefreq: 'weekly' },
@@ -101,7 +95,7 @@ const generateSitemap = () => {
     route.alternates.forEach((alternate) => {
       xml += `    <xhtml:link rel="alternate" hreflang="${alternate.hreflang}" href="${alternate.href}" />\n`;
     });
-    xml += `    <lastmod>${getCurrentDate()}</lastmod>\n`;
+    if (route.lastmod) xml += `    <lastmod>${route.lastmod}</lastmod>\n`;
     xml += `    <changefreq>${route.changefreq}</changefreq>\n`;
     xml += `    <priority>${route.priority}</priority>\n`;
     xml += '  </url>\n';

@@ -83,67 +83,6 @@ const ROUTES = [
   { key: 'valgrindMemoryLeaks', path: '/valgrind-memory-leaks' },
 ];
 
-/** WebP optimizado; debe coincidir con `heroWebpSrc(HERO_IMAGES[…])` en `SeoLandingPage.tsx`. */
-const LANDING_HERO_IMAGES = {
-  gitPracticeGame: '/hero-git-practice-game.webp',
-  gitBranchPractice: '/hero-git-branch-practice.webp',
-  gitMergeConflicts: '/hero-git-merge-conflicts.webp',
-  valgrindMemoryLeaks: '/hero-valgrind-memory-leaks.webp',
-  gitRemoteWorkflow: '/hero-git-practice-game.webp',
-  gitResetGuide: '/hero-git-branch-practice.webp',
-};
-
-const LANDING_HERO_MOBILE_IMAGES = {
-  gitPracticeGame: '/hero-git-practice-game-sm.webp',
-  gitBranchPractice: '/hero-git-branch-practice-sm.webp',
-  gitMergeConflicts: '/hero-git-merge-conflicts-sm.webp',
-  valgrindMemoryLeaks: '/hero-valgrind-memory-leaks-sm.webp',
-  gitRemoteWorkflow: '/hero-git-practice-game-sm.webp',
-  gitResetGuide: '/hero-git-branch-practice-sm.webp',
-};
-
-const LANDING_HERO_PNG = {
-  gitPracticeGame: '/hero-git-practice-game.png',
-  gitBranchPractice: '/hero-git-branch-practice.png',
-  gitMergeConflicts: '/hero-git-merge-conflicts.png',
-  valgrindMemoryLeaks: '/hero-valgrind-memory-leaks.png',
-  gitRemoteWorkflow: '/hero-git-practice-game.png',
-  gitResetGuide: '/hero-git-branch-practice.png',
-};
-
-const LANDING_ROUTE_CONFIG = {
-  gitPracticeGame: {
-    primaryHref: (locale) => `${getLocalizedPath('/playground', locale)}?exercise=feature-branch`,
-    secondaryPath: '/',
-    related: ['gitBranchPractice', 'gitMergeConflicts', 'gdb'],
-  },
-  gitBranchPractice: {
-    primaryHref: (locale) => `${getLocalizedPath('/playground', locale)}?exercise=feature-branch`,
-    secondaryPath: '/',
-    related: ['gitPracticeGame', 'gitMergeConflicts', 'gdb'],
-  },
-  gitMergeConflicts: {
-    primaryHref: (locale) => `${getLocalizedPath('/playground', locale)}?exercise=merge-conflicts`,
-    secondaryPath: '/',
-    related: ['gitBranchPractice', 'gitPracticeGame', 'gdb'],
-  },
-  valgrindMemoryLeaks: {
-    primaryHref: (locale) => getLocalizedPath('/valgrind', locale),
-    secondaryPath: '/',
-    related: ['valgrind', 'gdb', 'gitPracticeGame'],
-  },
-  gitRemoteWorkflow: {
-    primaryHref: (locale) => `${getLocalizedPath('/playground', locale)}?exercise=remote-workflow`,
-    secondaryPath: '/playground',
-    related: ['gitPracticeGame', 'gitResetGuide', 'gitMergeConflicts', 'gdb'],
-  },
-  gitResetGuide: {
-    primaryHref: (locale) => `${getLocalizedPath('/playground', locale)}?exercise=undo-changes`,
-    secondaryPath: '/playground',
-    related: ['gitRemoteWorkflow', 'gitBranchPractice', 'gitMergeConflicts', 'gdb'],
-  },
-};
-
 const translations = Object.fromEntries(
   LOCALES.map((locale) => {
     const file = path.join(__dirname, 'src', 'i18n', 'locales', `${locale}.json`);
@@ -194,28 +133,6 @@ const t = (locale, key, fallback = '') => {
   return value ?? fallback;
 };
 
-const isLandingRoute = (routeKey) => Object.prototype.hasOwnProperty.call(LANDING_ROUTE_CONFIG, routeKey);
-
-const buildHeroPictureMarkup = (routeKey, locale) => {
-  const webp = LANDING_HERO_IMAGES[routeKey];
-  const mobileWebp = LANDING_HERO_MOBILE_IMAGES[routeKey];
-  const png = LANDING_HERO_PNG[routeKey];
-  if (!webp || !png) {
-    return '';
-  }
-
-  const alt = escapeHtml(t(locale, `landingPages.${routeKey}.heroTitle`));
-  const webpSrcSet = mobileWebp ? `${mobileWebp} 960w, ${webp} 1200w` : `${webp} 1200w`;
-
-  return `
-                <div class="relative aspect-[1200/670] overflow-hidden rounded-b-2xl bg-gradient-to-br from-muted/40 via-background to-muted/20">
-                  <picture>
-                    <source type="image/webp" srcset="${webpSrcSet}" sizes="(min-width: 1024px) min(42vw, 720px), 100vw" />
-                    <img src="${png}" alt="${alt}" width="1200" height="670" sizes="(min-width: 1024px) min(42vw, 720px), 100vw" fetchpriority="high" loading="eager" decoding="async" class="h-full w-full object-cover object-top" />
-                  </picture>
-                </div>`;
-};
-
 const buildAlternateLinks = (routePath) => {
   const defaultUrl = getLocalizedUrl(routePath, DEFAULT_LOCALE);
 
@@ -245,28 +162,6 @@ const getRouteTitle = (locale, routeKey) => {
   }
 };
 
-const getRouteDescription = (locale, routeKey) => {
-  switch (routeKey) {
-    case 'gdb':
-      return t(locale, 'gdb.subtitle');
-    case 'valgrind':
-      return t(locale, 'valgrind.intro.subtitle');
-    case 'gitoryx':
-      return t(locale, 'gitoryx.start.summary');
-    case 'home':
-      return t(locale, 'home.seoIntroShort');
-    case 'playground':
-      return t(locale, 'seo.playground.description');
-    default:
-      return t(locale, `landingPages.${routeKey}.heroDescription`);
-  }
-};
-
-const getOgImageForRoute = (routeKey) => {
-  const hero = LANDING_HERO_PNG[routeKey];
-  return hero ? `${SITE_URL}${hero}` : `${SITE_URL}/og-image.png`;
-};
-
 const buildBreadcrumbSchema = (items) => ({
   '@context': 'https://schema.org',
   '@type': 'BreadcrumbList',
@@ -282,7 +177,7 @@ const buildSeoBlock = (route, locale) => {
   const title = t(locale, `seo.${route.key}.title`);
   const description = t(locale, `seo.${route.key}.description`);
   const canonicalUrl = getLocalizedUrl(route.path, locale);
-  const ogImage = getOgImageForRoute(route.key);
+  const ogImage = `${SITE_URL}/og-image.png`;
   const alternateLinks = buildAlternateLinks(route.path)
     .map(
       (alternate) =>
@@ -350,16 +245,14 @@ const buildStructuredData = (route, locale) => {
     },
   };
 
-  const faqEntries = isLandingRoute(route.key)
-    ? t(locale, `landingPages.${route.key}.faq`, [])
-    : route.key === 'gdb' || route.key === 'valgrind'
-      ? [1, 2, 3, 4]
-          .map((index) => ({
-            q: t(locale, `${route.key}.faq.q${index}`),
-            a: t(locale, `${route.key}.faq.a${index}`),
-          }))
-          .filter((entry) => entry.q && entry.a)
-      : [];
+  const faqEntries = route.key === 'gdb' || route.key === 'valgrind'
+    ? [1, 2, 3, 4]
+        .map((index) => ({
+          q: t(locale, `${route.key}.faq.q${index}`),
+          a: t(locale, `${route.key}.faq.a${index}`),
+        }))
+        .filter((entry) => entry.q && entry.a)
+    : [];
   const faqSchema = buildFaqSchemaBlock(faqEntries);
   const schemaBlocks = [
     '    <script data-rh="true" type="application/ld+json">',
@@ -390,12 +283,7 @@ const buildStructuredData = (route, locale) => {
             url,
           },
         ]
-      : isLandingRoute(route.key)
-        ? [
-            { name: t(locale, 'general.title'), url: getLocalizedUrl('/', locale) },
-            { name: t(locale, `landingPages.${route.key}.heroTitle`), url },
-          ]
-        : null;
+      : null;
 
   if (breadcrumbItems) {
     schemaBlocks.push(
@@ -557,176 +445,6 @@ const buildPlaygroundMarkup = (locale) => {
       </main>`;
 };
 
-const buildLandingMarkup = (route, locale) => {
-  const config = LANDING_ROUTE_CONFIG[route.key];
-  const homePath = getLocalizedPath('/', locale);
-  const highlights = t(locale, `landingPages.${route.key}.highlights`, []);
-  const steps = t(locale, `landingPages.${route.key}.steps`, []);
-  const featuredSteps = steps.slice(0, 3);
-  const faqs = t(locale, `landingPages.${route.key}.faq`, []);
-  const relatedLinks = config.related
-    .map((target) => {
-      const targetRoute = ROUTES.find((routeItem) => routeItem.key === target);
-      const href = targetRoute ? getLocalizedPath(targetRoute.path, locale) : getLocalizedPath('/', locale);
-
-      return `
-            <a class="group block rounded-2xl border border-border/60 bg-background/80 p-4 transition-all duration-200" href="${escapeHtml(href)}">
-              <div class="flex items-start justify-between gap-3">
-                <div class="min-w-0">
-                  <p class="font-medium leading-snug">${escapeHtml(getRouteTitle(locale, target))}</p>
-                  <p class="mt-1 text-sm text-muted-foreground leading-relaxed">${escapeHtml(getRouteDescription(locale, target))}</p>
-                </div>
-                <span class="mt-1 text-sm text-muted-foreground">↗</span>
-              </div>
-            </a>`;
-    })
-    .join('');
-
-  return `
-      <div class="container relative min-h-screen max-w-full px-4 py-4 sm:px-6 sm:py-6 md:px-8 md:py-8">
-        <header class="mb-8 sm:mb-10">
-          <div class="mx-auto flex max-w-6xl flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
-            <a class="inline-flex items-center justify-center gap-2 text-sm text-primary hover:underline sm:justify-start" href="${escapeHtml(homePath)}">
-              <span>←</span>
-              <span>${escapeHtml(t(locale, 'common.backToHome', 'Back to Home'))}</span>
-            </a>
-            <div class="h-10 w-[92px] self-center rounded-md border border-input bg-background" aria-hidden="true"></div>
-          </div>
-        </header>
-
-        <main class="mx-auto max-w-6xl space-y-8">
-          <section class="relative overflow-hidden rounded-[32px] border border-border/60 bg-card/95 shadow-sm">
-            <div class="relative grid gap-8 px-5 py-6 sm:px-8 sm:py-8 lg:grid-cols-[1.05fr_0.95fr] lg:gap-10 lg:px-10">
-              <div class="flex flex-col justify-center">
-                <div class="inline-flex max-w-full items-center gap-2 self-start rounded-full border border-border/60 bg-background/80 px-4 py-1.5 text-foreground shadow-sm">
-                  <span class="text-xs font-medium uppercase tracking-[0.18em] sm:text-sm">${escapeHtml(t(locale, `landingPages.${route.key}.eyebrow`))}</span>
-                </div>
-                <h1 class="mt-5 max-w-3xl text-3xl font-bold leading-tight tracking-tight sm:text-4xl md:text-5xl">${escapeHtml(t(locale, `landingPages.${route.key}.heroTitle`))}</h1>
-                <p class="mt-4 max-w-2xl text-sm leading-relaxed text-muted-foreground sm:text-base">${escapeHtml(t(locale, `landingPages.${route.key}.heroDescription`))}</p>
-                <div class="mt-6 flex flex-col items-stretch gap-3 sm:flex-row sm:flex-wrap sm:items-center">
-                  <a class="inline-flex w-full items-center justify-center gap-2 rounded-full border border-border/80 bg-foreground px-6 py-3 text-sm font-medium text-background shadow-sm sm:w-auto" href="${escapeHtml(config.primaryHref(locale))}">${escapeHtml(t(locale, `landingPages.${route.key}.primaryCta`))}<span>→</span></a>
-                  <a class="inline-flex w-full items-center justify-center rounded-full border border-border/80 bg-background/80 px-6 py-3 text-sm sm:w-auto" href="${escapeHtml(getLocalizedPath(config.secondaryPath, locale))}">${escapeHtml(t(locale, `landingPages.${route.key}.secondaryCta`))}</a>
-                </div>
-                <div class="mt-6 flex flex-wrap gap-2">
-                  ${highlights
-                    .map(
-                      (highlight, index) => `
-                  <div class="inline-flex max-w-full items-center gap-2 rounded-full border border-border/70 bg-background/80 px-3 py-2 text-left text-xs text-muted-foreground shadow-sm sm:text-sm">
-                    <span class="inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-full border border-border/60 bg-card text-[11px] font-semibold text-foreground">${index + 1}</span>
-                    <span class="leading-relaxed">${escapeHtml(highlight)}</span>
-                  </div>`
-                    )
-                    .join('')}
-                </div>
-              </div>
-
-              <div class="relative">
-                ${buildHeroPictureMarkup(route.key, locale)}
-                <div class="relative rounded-[28px] border border-border/70 bg-background/90 p-4 shadow-sm sm:p-5">
-                  <div class="flex items-center justify-between gap-3 border-b border-border/60 pb-4">
-                    <div>
-                      <p class="text-[11px] font-semibold uppercase tracking-[0.22em] text-muted-foreground">${escapeHtml(t(locale, `landingPages.${route.key}.stepsTitle`))}</p>
-                      <p class="mt-1 text-sm text-muted-foreground">${escapeHtml(t(locale, `landingPages.${route.key}.primaryCta`))}</p>
-                    </div>
-                    <div class="inline-flex h-11 w-11 items-center justify-center rounded-2xl border border-border/60 bg-card shadow-sm">•</div>
-                  </div>
-                  <div class="mt-4 space-y-3">
-                    ${featuredSteps
-                      .map(
-                        (step, index) => `
-                    <div class="rounded-2xl border border-border/70 bg-card/80 p-4">
-                      <div class="flex items-start justify-between gap-3">
-                        <div class="min-w-0">
-                          <p class="text-xs font-semibold uppercase tracking-[0.18em] text-muted-foreground">${String(index + 1).padStart(2, '0')}</p>
-                          <h2 class="mt-2 text-base font-semibold leading-snug sm:text-lg">${escapeHtml(step.title)}</h2>
-                          <p class="mt-2 text-sm leading-relaxed text-muted-foreground">${escapeHtml(step.description)}</p>
-                        </div>
-                        <span class="mt-1 text-sm text-muted-foreground">↗</span>
-                      </div>
-                    </div>`
-                      )
-                      .join('')}
-                  </div>
-                </div>
-              </div>
-            </div>
-          </section>
-
-          <section class="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
-            ${highlights
-              .map(
-                (highlight, index) => `
-            <article class="relative overflow-hidden rounded-xl border border-border/60 bg-card/90 p-6 shadow-sm">
-              <div class="absolute inset-x-0 top-0 h-1 bg-border"></div>
-              <div class="absolute -right-4 -top-6 text-6xl font-semibold tracking-tight text-muted-foreground/10">${String(index + 1).padStart(2, '0')}</div>
-              <div class="relative">
-                <div class="inline-flex h-10 w-10 items-center justify-center rounded-2xl border border-border/60 bg-background text-foreground shadow-sm">✓</div>
-                <h2 class="pt-2 text-lg font-semibold leading-snug">${escapeHtml(highlight)}</h2>
-              </div>
-            </article>`
-              )
-              .join('')}
-          </section>
-
-          <section class="rounded-[28px] border border-border/60 bg-muted/25 p-5 shadow-sm sm:p-6 lg:p-8">
-            <div class="mb-6 flex flex-col gap-2 text-center sm:text-left">
-              <p class="text-xs font-semibold uppercase tracking-[0.18em] text-muted-foreground">${escapeHtml(t(locale, `landingPages.${route.key}.eyebrow`))}</p>
-              <h2 class="text-2xl font-bold tracking-tight">${escapeHtml(t(locale, `landingPages.${route.key}.stepsTitle`))}</h2>
-            </div>
-            <div class="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
-              ${steps
-                .map(
-                  (step, index) => `
-              <article class="relative h-full overflow-hidden rounded-xl border border-border/60 bg-background/90 shadow-sm">
-                <div class="absolute inset-x-0 top-0 h-1 bg-border"></div>
-                <div class="p-6">
-                  <div class="flex items-center justify-between gap-3">
-                    <span class="text-xs font-semibold uppercase tracking-[0.18em] text-muted-foreground">${String(index + 1).padStart(2, '0')}</span>
-                    <div class="inline-flex h-8 w-8 items-center justify-center rounded-full border border-border/60 bg-card text-xs font-semibold text-foreground">${index + 1}</div>
-                  </div>
-                  <h3 class="mt-3 text-lg font-semibold leading-snug">${escapeHtml(step.title)}</h3>
-                  <p class="mt-2 text-sm text-muted-foreground leading-relaxed">${escapeHtml(step.description)}</p>
-                </div>
-              </article>`
-                )
-                .join('')}
-            </div>
-          </section>
-
-          <section class="grid gap-6 lg:grid-cols-[minmax(0,1.2fr)_minmax(0,0.8fr)]">
-            <article class="overflow-hidden rounded-xl border border-border/60 bg-card/95 shadow-sm">
-              <div class="h-1 w-full bg-border"></div>
-              <div class="p-6">
-                <h2 class="text-xl font-semibold">${escapeHtml(t(locale, `landingPages.${route.key}.faqTitle`))}</h2>
-                <dl class="mt-4 space-y-4">
-                  ${faqs
-                    .map(
-                      (faq) => `
-                  <div>
-                    <dt class="font-medium">${escapeHtml(faq.q)}</dt>
-                    <dd class="mt-2 text-sm text-muted-foreground leading-relaxed">${escapeHtml(faq.a)}</dd>
-                  </div>`
-                    )
-                    .join('')}
-                </dl>
-              </div>
-            </article>
-
-            <article class="overflow-hidden rounded-xl border border-border/60 bg-card/95 shadow-sm">
-              <div class="h-1 w-full bg-border"></div>
-              <div class="p-6">
-                <h2 class="text-xl font-semibold">${escapeHtml(t(locale, `landingPages.${route.key}.relatedTitle`))}</h2>
-                <p class="mt-2 text-sm text-muted-foreground">${escapeHtml(t(locale, `landingPages.${route.key}.relatedDescription`))}</p>
-                <div class="mt-4 space-y-3">
-                  ${relatedLinks}
-                </div>
-              </div>
-            </article>
-          </section>
-        </main>
-      </div>`;
-};
-
 const buildRouteMarkup = (route, locale) => {
   switch (route.key) {
     case 'gdb':
@@ -736,20 +454,12 @@ const buildRouteMarkup = (route, locale) => {
     case 'playground':
       return buildPlaygroundMarkup(locale);
     default:
-      return buildLandingMarkup(route, locale);
+      throw new Error(`No static template for ${route.key}`);
   }
 };
 
 const addCriticalPreloads = (template, routeKey) => {
   const parts = [];
-  const heroSrc = LANDING_HERO_IMAGES[routeKey];
-  const mobileHeroSrc = LANDING_HERO_MOBILE_IMAGES[routeKey];
-  if (heroSrc) {
-    const imageSrcSet = mobileHeroSrc ? `${mobileHeroSrc} 960w, ${heroSrc} 1200w` : `${heroSrc} 1200w`;
-    parts.push(
-      `\n    <link rel="preload" href="${mobileHeroSrc || heroSrc}" as="image" type="image/webp" imagesrcset="${imageSrcSet}" imagesizes="(min-width: 1024px) min(42vw, 720px), 100vw" fetchpriority="high">`
-    );
-  }
   if (routeKey === 'gitoryx') {
     // Match the responsive sources used by the guide's hero picture.
     parts.push(
@@ -781,6 +491,7 @@ const addCriticalPreloads = (template, routeKey) => {
   // Preload the route's JS chunk graph so the lazy page mounts without a fetch
   // waterfall (the hero/LCP element paints sooner).
   for (const href of getRouteChunkPreloads(routeKey)) {
+    if (template.includes(`href="${href}"`) || template.includes(`src="${href}"`)) continue;
     parts.push(`\n    <link rel="modulepreload" href="${href}" crossorigin>`);
   }
   if (parts.length === 0) {
@@ -931,10 +642,11 @@ const prerender = async () => {
         if (getPrerenderedPath(outputPath)) {
           const page = await render(outputPath);
           const html = injectReactIntoTemplate(template, route, locale, page);
-          // The homepage needs its final responsive layout before the first paint.
-          const styled = route.key === 'home'
-            ? inlineHomeHeroFont(html)
-            : await inlineCriticalCss(beasties, html);
+          const styled = route.key === 'gitoryx'
+            ? await inlineCriticalCss(beasties, html)
+            : route.key === 'home'
+              ? inlineHomeHeroFont(html)
+              : html;
           writeHtmlFile(outputPath, styled);
         } else {
           const html = injectRouteIntoTemplate(template, route, locale);

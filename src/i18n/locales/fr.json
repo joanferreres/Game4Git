@@ -930,6 +930,57 @@
     "faqTitle": "FAQ Valgrind"
   },
   "exercises": {
+    "title": "Exercices Git",
+    "description": "Entraînez-vous à utiliser les branches et à collaborer avec Git.",
+    "challenges": "Défis",
+    "steps": "Étapes à suivre",
+    "reference": "Commandes de référence",
+    "terminalCommands": "Commandes du terminal",
+    "uiActions": "Actions dans le simulateur",
+    "readyToStart": "Prêt à commencer ?",
+    "startExplanation": "Lancez le défi pour suivre votre progression étape par étape.",
+    "start": "Commencer",
+    "startAgain": "Recommencer",
+    "nextExercise": "Exercice suivant",
+    "reset": "Réinitialiser",
+    "close": "Fermer",
+    "cancel": "Annuler",
+    "exerciseFinished": "Défi terminé",
+    "finishedExplanation": "Vous pouvez rejouer le défi ou passer au suivant.",
+    "exerciseCompleted": "Exercice terminé",
+    "exerciseFullyCompleted": "Toutes les étapes sont terminées",
+    "completionMessage": "Vous avez terminé toutes les étapes.",
+    "markAsDone": "Marquer comme terminé",
+    "featureBranch": {
+      "title": "Créer et fusionner une branche",
+      "description": "Développez une fonctionnalité sur une branche dédiée, puis intégrez-la à la branche de développement.",
+      "steps": {
+        "createDev": "Créez la branche dev depuis master.",
+        "switchDev": "Basculez sur la branche dev.",
+        "createFeature": "Créez la branche feature-login et basculez dessus.",
+        "makeChanges": "Modifiez le code, par exemple en ajoutant un commentaire.",
+        "commitChanges": "Indexez la modification et créez un commit.",
+        "mergeToDev": "Revenez sur dev et fusionnez feature-login."
+      },
+      "hints": {
+        "createDev": "Exécutez git branch dev ou utilisez le bouton de création de branche.",
+        "switchDev": "Exécutez git checkout dev ou choisissez dev dans la liste des branches.",
+        "createFeature": "Exécutez git checkout -b feature-login ou créez la branche dans le simulateur puis sélectionnez-la.",
+        "makeChanges": "Modifiez le fichier dans l’éditeur.",
+        "commitChanges": "Exécutez git add . puis git commit -m \"Add login feature\", ou utilisez les boutons du simulateur.",
+        "mergeToDev": "Exécutez git checkout dev puis git merge feature-login."
+      },
+      "uiActions": {
+        "createDev": "Créer la branche dev",
+        "switchDev": "Basculer sur dev",
+        "createFeature": "Créer la branche feature-login",
+        "editCode": "Modifier le fichier",
+        "stageChanges": "Indexer les modifications",
+        "commitChanges": "Créer un commit",
+        "switchBackDev": "Revenir sur dev",
+        "mergeFeature": "Fusionner feature-login dans dev"
+      }
+    },
     "mergeConflicts": {
       "title": "Résolution des conflits de fusion",
       "tabTitle": "Conflits de fusion",
@@ -1066,6 +1117,7 @@
   },
   "landingPages": {
     "common": {
+      "workedExample": "Voir l’exemple dans le terminal",
       "trustInstant": "En quelques secondes — sans installation",
       "trustVisual": "Graphe visuel + terminal synchronisés",
       "trustFree": "Bac à sable gratuit, zéro friction",
@@ -1374,6 +1426,10 @@
     }
   },
   "home": {
+    "firstChallenge": {
+      "description": "Pratiquez Git dans votre navigateur. Pour le premier défi, créez une branche, faites un commit, puis fusionnez-la. Le graphe montre le résultat de chaque commande.",
+      "cta": "Lancer le défi des branches"
+    },
     "seoIntroShort": "Jouez à Git gratuitement dans le navigateur. Visualisez les branches, relevez des défis et pratiquez de vraies commandes — sans installation.",
     "seoIntroAnd": "et",
     "seoIntroTailShort": "bases incluses.",
@@ -1393,6 +1449,12 @@
     "guidesDescription": "Choisissez un sujet—commits, branches, Git visuel avec Gitoryx, conflits de merge, Valgrind, GDB ou fuites mémoire—et ouvrez directement le guide interactif correspondant.",
     "guidesPrimaryCta": "Voir le guide",
     "guides": {
+      "gitRemote": {
+        "description": "Récupérez les changements distants, examinez-les, puis mettez à jour votre branche locale."
+      },
+      "gitUndo": {
+        "description": "Annulez un commit local avec git reset ou inversez un commit publié avec git revert."
+      },
       "gitPractice": {
         "title": "Jeu pour Pratiquer Git",
         "description": "Entraînez commit, branch et merge dans un jeu guidé dans le navigateur."

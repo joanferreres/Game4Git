@@ -1174,6 +1174,7 @@
   },
   "landingPages": {
     "common": {
+      "workedExample": "Mostra l’exemple de terminal",
       "trustInstant": "En segons — sense instal·lació",
       "trustVisual": "Gràfic visual + terminal alhora",
       "trustFree": "Sandbox de pràctica, sense cost d’arrencada",
@@ -1482,6 +1483,10 @@
     }
   },
   "home": {
+    "firstChallenge": {
+      "description": "Practica Git al navegador. Al primer repte, crea una branca, desa un commit i fusiona-la. El gràfic mostra què fa cada ordre.",
+      "cta": "Comença el repte de branques"
+    },
     "seoIntroShort": "Juga a Git gratuïtament al navegador. Visualitza branques, resol reptes interactius i practica comandes reals — sense instal·lació.",
     "seoIntroAnd": "i",
     "seoIntroTailShort": "conceptes bàsics inclosos.",
@@ -1501,6 +1506,12 @@
     "guidesDescription": "Tria un tema—commits, branques, Git visual amb Gitoryx, conflictes de merge, Valgrind, GDB o fuites de memòria—i entra directament a la guia interactiva adequada.",
     "guidesPrimaryCta": "Veure guia",
     "guides": {
+      "gitRemote": {
+        "description": "Descarrega els canvis del remot, revisa’ls i actualitza la branca local."
+      },
+      "gitUndo": {
+        "description": "Desfés un commit local amb git reset o reverteix un commit publicat amb git revert."
+      },
       "gitPractice": {
         "title": "Joc per Practicar Git",
         "description": "Entrena commit, branch i merge en un joc guiat al navegador."
